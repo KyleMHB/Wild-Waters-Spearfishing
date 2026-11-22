@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SettingsBlock>
+	<ModSettings Class="Spearfishing.SpearfishingSettings">
+		<diveVisuals>True</diveVisuals>
+		<simulateMissingWavesFeatures>
+			<li>reef drawn under Waves' water</li>
+			<li>divers stay out at sea</li>
+			<li>stay afloat</li>
+			<li>Waves swim limits setting</li>
+			<li>deep-water Rest drain</li>
+			<li>deep-water move cost</li>
+			<li>water cold limit</li>
+			<li>water temperature</li>
+		</simulateMissingWavesFeatures>
+	</ModSettings>
+</SettingsBlock>

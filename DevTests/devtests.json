@@ -1,0 +1,27 @@
+{
+  "name": "Spearfishing",
+  "argPrefix": "spear",
+  "modDir": "E:/Steam/steamapps/common/RimWorld/Mods/Spearfishing",
+  "productionDll": "1.7/Assemblies/Spearfishing.dll",
+  "devBuild": "work/devtests/Spearfishing.DevTests.dll",
+  "devProject": "DevTests/Spearfishing.DevTests.csproj",
+  "evidenceFolder": "SpearfishingTests",
+  "runtimeFolders": ["About", "1.6", "1.7", "Defs", "Patches", "Languages", "Textures", "Mods"],
+  "runtimeFiles": ["LoadFolders.xml"],
+  "modSets": {
+    "default": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "odyssey": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "dbh": ["brrainz.harmony", "ludeon.rimworld", "dubwise.dubsbadhygiene", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "waves-no-sea": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "waves-no-swimming-setting": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "waves-no-hooks": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "waves-no-api": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "waves-no-surf": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "soft-surf": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "biotech": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "living-waters": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "patrickschwarzer.rivers", "kylemhb.wildwaters.spearfishing"],
+    "endless-horizon": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "jongsh.endlesshorizon", "kylemhb.wildwaters.spearfishing"],
+    "endless-horizon-soft-surf": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "jongsh.endlesshorizon", "kylemhb.wildwaters.spearfishing"],
+    "promo": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "patrickschwarzer.waves", "patrickschwarzer.rivers", "kylemhb.wildwaters.spearfishing"]
+  }
+}

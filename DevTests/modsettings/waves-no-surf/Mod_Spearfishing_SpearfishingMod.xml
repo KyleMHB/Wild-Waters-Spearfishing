@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SettingsBlock>
+	<ModSettings Class="Spearfishing.SpearfishingSettings">
+		<diveVisuals>True</diveVisuals>
+		<softSurf>True</softSurf>
+		<simulateMissingWavesFeatures>
+			<li>soft surf</li>
+		</simulateMissingWavesFeatures>
+	</ModSettings>
+</SettingsBlock>

@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- Fish recovery ticket 02: the artificial reef, a steel frame sunk on bare sea floor that turns its cell to reef after 15 days
-       and removes itself (CompArtificialReef). The class is vanilla Building, so a save without the mod loses only a missing
-       def, like the gear. Steel only, a fixed 40 steel in a fixed steel colour, after Spearfishing and Smithing (the author's
-       pick, art/artificial-reef/APPROVAL.md). 40 steel is a little more than a steel sculpture's block of material: enough that
-       a reef is a choice, small enough to sink several on a coast. graphicData is the built texture in vanilla Steel's colour;
-       it shows as the blueprint and the menu icon, while the building itself is printed under the water by its comp.
-       No terrain affordance: neither ocean terrain has one a building needs, so the place worker decides where it goes. -->
+  <!-- Fish recovery tickets 02 and 12, ADR 0025: the reef starter and the artificial reef, steel frames sunk on bare sea floor
+       that turn their cell to reef or kelp and remove themselves (CompArtificialReef). The starter (150 steel, 15 days by
+       default) is placed by the player inside the reef nursery. The artificial reef (20 steel, 7 days by default; both are mod
+       settings, NurserySettings) is placed only by the nursery, ring by ring beside grown floor, so its architect entry is
+       always hidden (ManagementOnly, nurseryPlaced). The class is vanilla Building, so a save without the mod loses only a
+       missing def, like the gear. Steel only, in a fixed steel colour, after Spearfishing and Smithing (the author's pick,
+       art/artificial-reef/APPROVAL.md). graphicData is the built texture in vanilla Steel's colour; it shows as the blueprint and
+       the menu icon, while the building itself is printed under the water by its comp. The starter reuses the artificial reef's
+       art until the author picks its own. No terrain affordance: neither ocean terrain has one a building needs, so the place
+       worker decides where it goes. -->
   <ThingDef ParentName="BuildingBase">
-    <defName>Spearfishing_ArtificialReef</defName>
-    <label>artificial reef</label>
-    <description>A welded steel frame sunk on bare sea floor, where reef growth can take hold. Over about a season it turns into reef and the frame disappears under it, leaving one more reef cell that speeds its water's fish regrowth. It never spreads.\n\nNeeds fish stock management turned on in the mod settings, and the Spearfishing research.</description>
+    <defName>Spearfishing_ReefStarter</defName>
+    <label>reef starter</label>
+    <description>A steel frame with cuttings, sunk on bare sea floor inside the reef nursery. After its growth time (15 days by default) it turns into reef or kelp, and the nursery then places artificial reef frames on the painted cells beside it, ring by ring. Choose reef or kelp before it is built. Kelp is offered only where this map grows it. A skilled diver builds it, not a constructor: someone with Spearfishing work swims out once the steel is delivered.\n\nNeeds fish stock management turned on in the mod settings, and the Spearfishing research.</description>
     <graphicData>
       <texPath>Things/Spearfishing/Building/ArtificialReef/ArtificialReef</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -38,7 +41,7 @@
       <Beauty>0</Beauty>
     </statBases>
     <costList>
-      <Steel>40</Steel>
+      <Steel>150</Steel>
     </costList>
     <building>
       <isInert>true</isInert>
@@ -47,6 +50,65 @@
     <filthLeaving IsNull="True" />
     <constructEffect>ConstructMetal</constructEffect>
     <designationCategory>Misc</designationCategory>
+    <constructionSkillPrerequisite>12</constructionSkillPrerequisite>
+    <researchPrerequisites>
+      <li>Spearfishing_Spearfishing</li>
+      <li>Smithing</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>Spearfishing.PlaceWorker_ManagementOn</li>
+      <li>Spearfishing.PlaceWorker_ReefStarter</li>
+    </placeWorkers>
+    <!-- Hidden, refused and its blueprints and frames cancelled while fish stock management is off (ADR 0015 revised). -->
+    <modExtensions>
+      <li Class="Spearfishing.ManagementOnly" />
+    </modExtensions>
+    <comps>
+      <li Class="Spearfishing.CompProperties_ArtificialReef" />
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Spearfishing_ArtificialReef</defName>
+    <label>artificial reef</label>
+    <description>A welded steel frame the reef nursery sinks on bare sea floor beside grown floor. After its growth time (7 days by default) it turns into the same kind of floor, reef or kelp, and the frame disappears under it, leaving one more cell that speeds its water's fish regrowth. You can't place one by hand: paint the nursery and place a reef starter in it. A diver builds it, not a constructor.\n\nNeeds fish stock management turned on in the mod settings, and the Spearfishing research.</description>
+    <graphicData>
+      <texPath>Things/Spearfishing/Building/ArtificialReef/ArtificialReef</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+      <color>(105,105,105)</color>
+    </graphicData>
+    <uiIconPath>Things/Spearfishing/Building/ArtificialReef/ArtificialReef</uiIconPath>
+    <uiIconColor>(105,105,105)</uiIconColor>
+    <terrainAffordanceNeeded IsNull="True" />
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <rotatable>false</rotatable>
+    <useHitPoints>true</useHitPoints>
+    <tickerType>Long</tickerType>
+    <canOverlapZones>true</canOverlapZones>
+    <castEdgeShadows>false</castEdgeShadows>
+    <staticSunShadowHeight>0</staticSunShadowHeight>
+    <clearBuildingArea>false</clearBuildingArea>
+    <statBases>
+      <MaxHitPoints>200</MaxHitPoints>
+      <WorkToBuild>1500</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Beauty>0</Beauty>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+    </costList>
+    <building>
+      <isInert>true</isInert>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+    <filthLeaving IsNull="True" />
+    <constructEffect>ConstructMetal</constructEffect>
+    <!-- Vanilla makes a blueprint and frame only for a def with a category; the nurseryPlaced mark below keeps the entry hidden. -->
+    <designationCategory>Misc</designationCategory>
+    <constructionSkillPrerequisite>12</constructionSkillPrerequisite>
     <researchPrerequisites>
       <li>Spearfishing_Spearfishing</li>
       <li>Smithing</li>
@@ -57,12 +119,12 @@
     </placeWorkers>
     <!-- Hidden, refused and its blueprints and frames cancelled while fish stock management is off (ADR 0015 revised). -->
     <modExtensions>
-      <li Class="Spearfishing.ManagementOnly" />
+      <li Class="Spearfishing.ManagementOnly">
+        <nurseryPlaced>true</nurseryPlaced>
+      </li>
     </modExtensions>
     <comps>
-      <li Class="Spearfishing.CompProperties_ArtificialReef">
-        <daysToReef>15</daysToReef>
-      </li>
+      <li Class="Spearfishing.CompProperties_ArtificialReef" />
     </comps>
   </ThingDef>
 

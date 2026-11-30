@@ -1,7 +1,7 @@
 # Artificial reef: approval record
 
 - **Piece:** the artificial reef as it looks sunk in the water, one 1x1 building texture, 64x64 RGBA (64 px per cell). Part 2 of ticket 02 (`.scratch/fish-recovery/issues/02-artificial-reef.md`) decides the def, draw layer and deep-water strength.
-- **Status:** approved 2026-11-18: candidate C, the steel frame, with visible growth stages.
+- **Status:** approved 2026-11-18: candidate C, the steel frame, with visible growth stages. Replaced in the game on 2026-11-20 by C2; see [Redraw](#redraw-2026-11-20-c2-replaces-c).
 - **Approved:** 2026-11-18, by the author in chat.
 - **Author's words:** "C with visible stages". Asked whether the build should be steel only at a fixed cost, keep its own fixed steel colour (not tinted by stuff) and need Spearfishing and Smithing, the author answered "15 yes".
 - **Candidates:**
@@ -24,3 +24,24 @@
 - **In game (ticket 02 part 2):** drawn under the water at Waves' sea-life queue like the reef overlay, at full strength over shallow ocean and 0.7 over deep, matching the floor overlay. The stage shown is built for the first third of the 15 days, half way for the second, nearly reef for the last.
 
 Approval is final: a change to these pixels, the size or the colour is a new candidate that needs a new approval.
+
+## Redraw (2026-11-20): C2 replaces C
+
+- **Status:** approved 2026-11-20: C2, the C layout with clean lines and flat shading, in all three stages.
+- **Why:** the author asked for the artificial reef to match the RimWorld style. Asked what was off, the author picked "Flat icon look" only. The author asked for no contour, since it sits under the water like the reef overlay, and for both a restyle and new designs.
+- **Candidates** (`reef_redraw_art.py`, each built, half way and nearly reef, exported at 128 px per cell):
+  - G: the steel frame in vanilla's three-quarter view, standing on the floor with its top lifted.
+  - H: a concrete reef module, a hollow block with fish holes, beside a smaller block.
+  - I: a reef ball in three-quarter view.
+  - G2: G with clean lines, after the author's "G but clean up the lines".
+  - C2: C's top-down layout with clean lines, after the author's "I prefer the old one clean it up like we did for g2". Then, on "can you remove the overly complex shading?": one flat value for every bar and the base, and the top ring a step lighter. There are no per-side values, gradients or weathering, and the stages blend evenly toward the reef colour (`flat_crust`) instead of crust()'s blotches. The other candidates' stages use `shaded_crust`, which is crust() keeping the shading underneath.
+- **What changed from C:** the same parts in the same places (C drew them enlarged 1.1x, so the base spans 0.093 to 0.907 of the cell and the bars are 0.0825 wide). Each part is now a crisp shape of one width, and the legs and crossbars sit under the rings, so no end shows. C's lumps and streaks came from lighting a blurred height field and are gone. The soft dark rim, the contact shadow and body alpha 0.8 are kept, still with no black outline. It is still greyscale and tinted by vanilla Steel's colour in game. Textures are now 128 px per cell instead of 64; the game prints the frame on a 1x1 plane, so only sharpness changes.
+- **Reviewed in game:** the `spearfishing-reef-look` dev-test batch (`DevTests/ReefLookBatch.cs`, not in run-all). It puts all three stages in shallow and deep sea between reef and brown kelp, and swaps candidates from `<evidence root>/reef-candidates/<key>/` into the stage materials. Runs: `20261120-211402-spearfishing-reef-look-s1-5801c33d` (G2) and `20261120-212531-spearfishing-reef-look-s1-d2de0a9c` (C2). Sheets (ignored, main checkout `work/contact-sheets/`): `artificial-reef-redraw-preview.png` (C, G, H, I, flat model), `artificial-reef-g2-ingame-close.png`, `artificial-reef-c2-preview.png` and `artificial-reef-c2-ingame.png`. In the shallow row Waves' surf near the shore covers most of every version; the deep row shows them clearly. C2 has less contrast than C and reads a little fainter at normal zoom; offered more contrast, the author approved it as it is.
+- **Approved:** 2026-11-20, by the author: "Approve C2".
+- **In the game:** `ArtificialReef-C2.png`, `-C2_HalfWay.png` and `-C2_NearlyReef.png` copied unchanged to `Textures/Things/Spearfishing/Building/ArtificialReef/ArtificialReef.png`, `_HalfWay.png` and `_NearlyReef.png`. Rebuild them with `python -I art/artificial-reef/reef_redraw_art.py art/artificial-reef`. `artificial_reef_art.py --textures` would put the old C back.
+- **Hashes (SHA-256):**
+  - `ArtificialReef.png` and `ArtificialReef-C2.png`: `12960e16ce3f6add0c46febd7bf6d0ce29aab4a7ccb88c24fc8c132aaa8d3f6d`
+  - `ArtificialReef_HalfWay.png` and `ArtificialReef-C2_HalfWay.png`: `1166eeaceba088ad3187c03cf0fe688c761f6782153e52efce02067d2e3b5f7f`
+  - `ArtificialReef_NearlyReef.png` and `ArtificialReef-C2_NearlyReef.png`: `3b811dc291105d8fcb5f44601b7f0bda07c646fab9a4f5e0dd4662e54ffb96e9`
+  - `ArtificialReef-C2_master256.png`: `3d00f3428dae1f6b55bb10adfb79070617b1cd30a3b8fa81d9657426114d3efc`
+  - `reef_redraw_art.py`: `2f4b7f6fa198bb5555e5ad03e20307189c1ab660efec238e4809db3f6de2df8f`

@@ -14,7 +14,7 @@ namespace Spearfishing.DevTests;
 // Spearfishing work culls a barren cell on their own, gaining Melee experience, and the cell regrows its reef or kelp 5 days
 // later. A save and reload keeps the barren and the recovering cells. Turning the urchin switch off gives every cell back at
 // once, with no letter; culling the last barren cell ends the outbreak with an "Urchins culled" letter and leaves the culled
-// cells to regrow on their own time, and the restore order refuses a culled cell as already growing back.
+// cells to regrow on their own time, and the reef nursery's expand tool refuses a culled cell as already growing back.
 // Mechanical setup: a cleared area, its left columns land, the rest deep ocean with reef and brown kelp blocks in the reef grid.
 // The incident is fired with forced parms. Spread and recovery are driven through MapComponent_FishStock.AdvanceUrchins, the
 // hourly tick's own call, so days need no 60,000 ticks. Waves' water temperature is held warm while the diver works.
@@ -256,7 +256,7 @@ public partial class ThreatsBatch
                 "turning the urchin switch off did not give every barren and recovering cell back at once, or it sent a letter");
 
         // Culled out: a fresh outbreak, every barren cell culled by hand. The last cull ends the outbreak; the culled cells keep
-        // recovering on their own time, the last cull sends a positive letter, and the restore order refuses a culled cell.
+        // recovering on their own time, the last cull sends a positive letter, and the reef nursery's expand tool refuses a culled cell.
         bool fired = UrchinDef.Worker.TryExecute(Forced(UrchinDef, map));
         var cells = floor.BarrenCells.ToList();
         int lettersBefore = Find.LetterStack.LettersListForReading.Count;
@@ -278,7 +278,7 @@ public partial class ThreatsBatch
         string label = letter?.Label.ToString() ?? "none", text = (letter as ChoiceLetter)?.Text.ToString() ?? "none";
         bool positive = letter?.def == LetterDefOf.PositiveEvent;
         int lettersEarlier = lettersBeforeLast - lettersBefore, lettersLast = letters.Count - lettersBeforeLast;
-        string refusal = cells.Count > 0 ? new Designator_RestoreSeaFloor().CanDesignateCell(cells[0]).Reason ?? "accepted" : "none";
+        string refusal = cells.Count > 0 ? new Designator_ReefNurseryExpand().CanDesignateCell(cells[0]).Reason ?? "accepted" : "none";
         string refusalExpected = "Spearfishing_RestoreRefused_Recovering".Translate();
         ctx.Begin(UrchinClearedCase)
             .Expect("fired", true).Expect("activeBeforeLastCull", true).Expect("activeAfterLastCull", false).Expect("recoveringCells", cells.Count)
@@ -289,7 +289,7 @@ public partial class ThreatsBatch
             .Observe("letter", $"{label} ({(positive ? "positive" : letter?.def?.defName ?? "none")}): {text}").Observe("restoreRefusal", refusal)
             .Check(fired && cells.Count > 0 && activeBeforeLast && !activeAfter && recoveringAfter == cells.Count &&
                    lettersEarlier == 0 && lettersLast == 1 && label == "Urchins culled" && positive && text.Contains("in the sea") && refusal == refusalExpected,
-                "culling the last barren cell did not end the outbreak with one letter, ending it cut the culled cells' recovery short, or the restore order did not say a culled cell is growing back");
+                "culling the last barren cell did not end the outbreak with one letter, ending it cut the culled cells' recovery short, or the reef nursery's expand tool did not say a culled cell is growing back");
         // Leave the map clean of grazing for any later batch, then the switches as they were.
         floor.EndBarren(andRecovering: true);
         ManagementGate.Set(bool.Parse(ctx.Recall("managementBefore") ?? "True"));

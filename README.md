@@ -17,6 +17,8 @@ For RimWorld 1.6 and 1.7.
 - **Sharks.** Deep ocean holds a rare shark that bites a diver and takes the catch. A speargun can drive it off. A setting tunes the chance or turns sharks off.
 - **Snorkeling.** In their recreation time, colonists swim out to any swimmable sea, lake or river close to shore, float face down and now and then freedive. It needs no gear, zone or research, catches nothing and leaves the fish stock alone, so pacifists can snorkel too. Snorkelers head home when recreation is full, recreation time ends or the session runs out, and they follow the same rest and cold safety rules as divers.
 - **Recreation from work.** Each dive on a work trip gives a little Swimming recreation, and recreation doesn't fall while a work diver is in the water.
+- **Diving genes.** With Biotech, three genes in their own Diving category make a better diver, and you find them in genepacks for your own xenotypes. The **nictitating membrane** is a clear inner eyelid that gives +20% dive success, like a glass mask. It doesn't add to a mask, so a mask helps a carrier only by what it gives beyond a glass mask. **Gills** cut the rest at the surface between spear dives by 40%, like a rebreather, and add to a snorkel or rebreather down to the shortest rest of 25%. They don't change snorkeling. The **enlarged spleen** gives +50% breath hold, so spearfishing dives and snorkeling freedives last half as long again. A diver who holds their breath longer still comes up in time to swim home. Breath hold is a stat of its own, so other mods can raise it without Biotech.
+- **Webbed swimmers.** With Biotech, Waves lets pawns with webbed phalanges swim faster, and dive trips plan their swim home at that speed.
 - **Dive visuals.** A diver disappears under the water during a dive, a few fish shadows circle them, and a catch shows a speared shadow and a small burst. A snorkeler disappears the same way on a freedive. Snorkelers floating at the surface and divers resting between dives are drawn face down, showing the back of the head with the mask strap and snorkel. A shark shows as a shadow that passes, strikes and leaves. The mod draws nothing while nobody is diving or snorkeling.
 
 ## Gear
@@ -83,10 +85,11 @@ Turning off fish stock management or a threat's switch ends that threat at once,
 ## Requirements
 
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
-- [RimWorld: Waves](https://steamcommunity.com/sharedfiles/filedetails/?id=3831078430) 1.3.0 or later, which provides the swimming. Spearfishing loads after it.
+- [RimWorld: Waves](https://steamcommunity.com/sharedfiles/filedetails/?id=3831078430) 1.3.3 or later, which provides the swimming. Spearfishing loads after it.
 
 Optional, all supported:
 
+- **Biotech.** Adds the three diving genes. Without it, they don't appear and the rest of the mod is unchanged.
 - **Odyssey.** Catches are Odyssey's own fish species for that water. Spearfishing and line fishing share the fish both ways. A catch by either lowers both by the same share, so line fishing the water empty stops divers too. Faster regrowth from reef and kelp and fry from a hatchery raise Odyssey's fish as well, and urchin barrens and invasive predators slow its regrowth the same way. Odyssey's line fishing never culls predators; only spearfishing does. A small lake where Odyssey placed no fish is still fishable by divers. Without Odyssey, every catch is one generic raw fish.
 - **Living Waters.** Divers, their shadows and shoals draw under Living Waters' moving lake and river water as they do under Waves' sea, and its own lake fish swim alongside the shoals.
 - **Dubs Bad Hygiene** (full or Lite). Time in the water on a trip or while snorkeling raises hygiene at about the rate of washing in open water.
@@ -106,7 +109,7 @@ Snorkeling needs no setup. Colonists near swimmable water go on their own. Turni
 
 ## Configuration
 
-Mod settings have five options:
+The mod settings:
 
 - **Dive visuals.** Turn it off to keep divers and snorkelers in view, draw floating pawns as Waves draws them, and draw no shadows, bursts or dive sounds. Catches and sharks are the same either way.
 - **Fish stock management.** On by default. It turns on regrowth that is fastest at half full and faster over reef and kelp, the regrowth line in the zone's inspect panel, each zone's fish-down limit, the artificial reef, habitat restoration and the hatchery, and the two threats. Turn it off for flat regrowth and a fixed stop at a quarter. Switching it keeps every body of water's fish.
@@ -134,18 +137,6 @@ Builds need the .NET SDK and a local RimWorld install.
 ## License
 
 Released under the GNU General Public License v3.0 (see `LICENSE`). Commercial use is allowed. Modified versions you distribute must stay under GPLv3 with source.
-
-## AI?
-
-Do I use AI to build my mods? **Yes.**  
-Am I obsessive about how I use it and the quality of the results? **Also yes.**
-
-I understand the scepticism.
-I've seen the flood of AI-generated mods that look like someone typed a prompt, uploaded whatever came out, and called it done.
-
-That bothers me too.
-
-My workflow involves a lot of iteration, review, and testing. The same care I'd put into building everything by hand. I've spent hundreds of hours building mods. Using AI doesn't lower the standard I expect from my work.
 
 ## Links
 

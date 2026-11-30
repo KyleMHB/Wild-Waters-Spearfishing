@@ -74,12 +74,16 @@ internal static class Patch_PawnRenderNodeWorker_Apparel_Head_CanDrawNow
     }
 }
 
-// The frame hook for the shadows and burst, and the kelp's sway. Each returns at once with nothing to do.
+// The frame hook for the shadows and burst, the buoy beside a pawn floating home, the stringer on a diver carrying catch,
+// the kelp's sway and soft surf's applied state. Each returns at once with nothing to do.
 [HarmonyPatch(typeof(Map), nameof(Map.MapUpdate))]
 internal static class Patch_Map_MapUpdate
 {
     private static void Postfix(Map __instance)
     {
+        SoftSurf.MapUpdate(__instance);
+        BuoyAfloat.MapUpdate(__instance);
+        StringerDraw.MapUpdate(__instance);
         DiveVisuals.MapUpdate(__instance);
         KelpSway.MapUpdate(__instance);
     }

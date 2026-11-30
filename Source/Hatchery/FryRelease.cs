@@ -117,6 +117,7 @@ public static class FryRelease
             ? "Spearfishing_FryReleasedCapped".Translate(shown, water, lost)
             : "Spearfishing_FryReleased".Translate(shown, water);
         Messages.Message(text, new LookTargets(target, map), MessageTypeDefOf.PositiveEvent);
+        EventSounds.FryRelease(map, pail.PositionHeld);
         pail.Destroy();
         return added;
     }

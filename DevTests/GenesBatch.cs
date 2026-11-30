@@ -22,7 +22,6 @@ public partial class GenesBatch : Batch
         new PlannedCase("spearfishing.genes-diving-category-loads", Levels.Mechanical),
         new PlannedCase(MembraneCase, Levels.Mechanical),
         new PlannedCase(GillsId, Levels.Mechanical),
-        new PlannedCase(WebbedCase, Levels.Mechanical),
         new PlannedCase(SpleenStatId, Levels.Mechanical),
         new PlannedCase(SpleenDivesId, Levels.PlayerWorkflow),
         new PlannedCase(SpleenTiredId, Levels.PlayerWorkflow),
@@ -63,7 +62,6 @@ public partial class GenesBatch : Batch
 
         MembraneRows(ctx);
         Gills(ctx, diving);
-        WebbedSwimmers(ctx);
 
         foreach (var wait in Spleen(ctx)) yield return wait;
         foreach (var wait in Icons(ctx)) yield return wait;
@@ -116,61 +114,5 @@ public partial class GenesBatch : Batch
         var driver = (JobDriver_DiveTrip)JobMaker.MakeJob(SpearfishingDefOf.Spearfishing_Spearfish).MakeDriver(pawn);
         float success = pawn.GetStatValue(DiveGearDefOf.Spearfishing_DiveSuccess);
         return (int)driver.TicksBeforeTurningHome - DiveRules.ShortestDiveTicks(success);
-    }
-
-    // Diving genes ticket 02, spec stories 1 to 4: with the Webbed swimmers setting on, an active webbed phalanges gene raises
-    // Waves' swim stamina from 100% to 150%, the stat's explanation names it, and Waves' deep-water Rest drain falls to 1/1.5
-    // of the bare rate. Off, the same pawn reads 100% and the bare drain, with no restart. A pawn without the gene reads 100%.
-    private const string WebbedCase = "spearfishing.genes-webbed-swim-stamina";
-
-    private static void WebbedSwimmers(BatchContext ctx)
-    {
-        var stamina = DefDatabase<StatDef>.GetNamedSilentFail("Waves_SwimStamina"); // not translated
-        var webbed = DefDatabase<GeneDef>.GetNamedSilentFail("WebbedPhalanges"); // not translated
-        if (!Kit.Require(ctx, WebbedCase, (stamina != null, "Waves' Waves_SwimStamina stat is loaded"), (webbed != null, "Biotech's WebbedPhalanges gene is loaded")))
-            return;
-
-        var settings = SpearfishingMod.Settings;
-        bool saved = settings.webbedSwimmers;
-        var cell = Kit.Area(ctx, 3, 3).CenterCell;
-        var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true,
-            canGeneratePawnRelations: false, allowAddictions: false));
-        foreach (var t in pawn.story.traits.allTraits.ToList()) pawn.story.traits.RemoveTrait(t);
-        pawn.health.RemoveAllHediffs();
-        pawn.apparel.DestroyAll();
-        GenSpawn.Spawn(pawn, cell, ctx.Map);
-        bool hadGene = pawn.genes.HasActiveGene(webbed);
-        if (hadGene) pawn.genes.RemoveGene(pawn.genes.GetGene(webbed));
-        ctx.Setup($"Developer spawned {pawn.LabelShort} at {cell} with traits, hediffs and apparel removed (webbed phalanges from the xenotype: {hadGene})");
-        try
-        {
-            settings.webbedSwimmers = true;
-            float plainOn = pawn.GetStatValue(stamina, cacheStaleAfterTicks: -1);
-            pawn.genes.AddGene(webbed, xenogene: true);
-            ctx.Setup($"Developer added the webbed phalanges xenogene to {pawn.LabelShort}");
-            float on = pawn.GetStatValue(stamina, cacheStaleAfterTicks: -1);
-            float drainOn = WavesBridge.DeepWaterRestDrainPerTick(pawn);
-            string explanation = stamina.Worker.GetExplanationFull(StatRequest.For(pawn), stamina.toStringNumberSense, on);
-            settings.webbedSwimmers = false;
-            ctx.Setup("Developer turned the Webbed swimmers setting off");
-            float off = pawn.GetStatValue(stamina, cacheStaleAfterTicks: -1);
-            float drainOff = WavesBridge.DeepWaterRestDrainPerTick(pawn);
-            const string line = "Webbed phalanges: +50%"; // not translated
-            bool drainFollows = drainOff > 0f && Mathf.Abs(drainOn * 1.5f - drainOff) < drainOff * 0.001f;
-            ctx.Begin(WebbedCase).Subject(pawn)
-                .Expect("staminaWithoutGene", "100%").Expect("staminaOn", "150%").Expect("staminaOff", "100%")
-                .Expect("explanationLine", line).Expect("drainOnTimes1.5EqualsDrainOff", true)
-                .Observe("staminaWithoutGene", plainOn.ToStringPercent()).Observe("staminaOn", on.ToStringPercent())
-                .Observe("staminaOff", off.ToStringPercent()).Observe("explanationLine", explanation.Contains(line) ? line : explanation)
-                .Observe("drainOn", drainOn).Observe("drainOff", drainOff).Observe("drainOnTimes1.5EqualsDrainOff", drainFollows)
-                .Check(Mathf.Approximately(plainOn, 1f) && Mathf.Approximately(on, 1.5f) && Mathf.Approximately(off, 1f)
-                       && explanation.Contains(line) && drainFollows,
-                    "webbed phalanges did not give +50% swim stamina only while the setting is on, or Waves' drain did not follow");
-        }
-        finally
-        {
-            settings.webbedSwimmers = saved;
-            pawn.Destroy();
-        }
     }
 }

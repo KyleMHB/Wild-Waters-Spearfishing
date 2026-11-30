@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Loaded only with Biotech (diving genes ticket 04, ADR 0019). Gills lower surface rest by the rebreather's 40% with no
+       gear. A plain stat offset, so it stacks with a snorkel or rebreather; Spearfishing_SurfaceRest's minValue of 0.25 is the
+       floor. Snorkeling doesn't read surface rest, so gills don't change it. Complexity and
+       metabolism are the spec's starting point, open to tuning in play. -->
+  <GeneDef>
+    <defName>Spearfishing_Gills</defName>
+    <label>gills</label>
+    <description>Carriers of this gene have slits of gill tissue along the neck that take oxygen from water. Between spearfishing dives they need 40% less rest at the surface, as much as a rebreather gives, so they make more dives in an hour. Gills add to breathing gear, down to the shortest rest anyone can have. They don't keep a diver under the water any longer.</description>
+    <iconPath>UI/Icons/Genes/Spearfishing_Gills</iconPath>
+    <displayCategory>Spearfishing_Diving</displayCategory>
+    <displayOrderInCategory>200</displayOrderInCategory>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <statOffsets>
+      <Spearfishing_SurfaceRest>-0.40</Spearfishing_SurfaceRest>
+    </statOffsets>
+  </GeneDef>
+
+</Defs>

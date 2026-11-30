@@ -3,5 +3,6 @@
 	<ModSettings Class="Spearfishing.SpearfishingSettings">
 		<diveVisuals>True</diveVisuals>
 		<softSurf>True</softSurf>
+		<softSurfSwell>True</softSurfSwell>
 	</ModSettings>
 </SettingsBlock>

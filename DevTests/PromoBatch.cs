@@ -20,7 +20,7 @@ namespace Spearfishing.DevTests;
 // each shot starts and ends, with marks for the editor) and sounds.jsonl (every one-shot sound the game played, because the
 // capture has no audio) into the run folder. tools/promo.py cuts the footage and builds the sound track from these.
 // "spearfishing-promo" films every shot in one launch; "spearfishing-promo-<shot>" refilms one and "spearfishing-promo-shoals"
-// refilms every shot with a shoal. Filmed under the "promo" mod set, which adds Odyssey (lakes) and Living Waters.
+// refilms every shot with a shoal. Filmed under the "promo" mod set, which adds Odyssey (lakes), Living Waters and Endless Horizon.
 //
 // Shots play at normal game speed on generated maps: the sea shots on a coast, the freshwater shot on a lake with a river,
 // and the wetsuit and urchin shots on a cold coast with brown kelp. Not a gameplay test: each case passes when its shot was
@@ -31,20 +31,29 @@ namespace Spearfishing.DevTests;
 // sets up from its feature's DevTests batch, on the generated maps instead of a painted area.
 public sealed class PromoBatch : Batch
 {
-    public static readonly string[] AllShots = { "diver", "thinning", "freshwater", "snorkeler", "gear", "wetsuit", "buoy", "shark", "hatchery", "reef", "urchins", "predators" };
+    public static readonly string[] AllShots = { "diver", "thinning", "freshwater", "snorkeler", "gear", "wetsuit", "buoy", "shark", "hatchery", "reef", "urchins", "predators",
+        "seafloor", "shoal", "edge", "balance" };
+    // The gallery cut's shots (ticket 46, round 2), which "spearfishing-promo" films in one launch: the diver (with the title's
+    // zoom-in from past the map edge), freshwater, snorkeler, gear and shark, then the visuals section (the sea floor's reef and
+    // kelp, a shoal, the sea past the map edge) and the balance section (a zone with its inspect pane). The rest of AllShots
+    // still film on their own (spearfishing-promo-<shot>).
+    public static readonly string[] GalleryShots = { "diver", "freshwater", "snorkeler", "gear", "shark", "seafloor", "shoal", "edge", "balance" };
 
     // Shots on the cold kelp coast; freshwater, surf and the surf clip have maps of their own, and every other shot is on
     // the temperate coast.
-    private static readonly string[] ColdShots = { "kelp", "wetsuit", "urchins" };
+    private static readonly string[] ColdShots = { "kelp", "wetsuit", "urchins", "seafloor" };
     private static bool OnSea(string shot) => shot is not ("freshwater" or "surf" or SurfClipShot) && !ColdShots.Contains(shot); // not translated
     // Sea shots that take a scene of their own along the coast (the shark shot finds deep ocean instead).
-    private static bool TakesSeaSpot(string shot) => OnSea(shot) && shot != "shark"; // not translated
+    private static bool TakesSeaSpot(string shot) => OnSea(shot) && shot is not ("shark" or "edge"); // not translated
 
     // Game ticks per real second while filming: normal speed, which the edit keeps.
     private const double TicksPerSecond = 60;
     private const float WarmWater = 20f;
     private const int GeneratedSize = 150;
     private const int ZoneRadius = 6;
+    // The share of the frame's width and height the gallery cut keeps (tools/promo.py's CROP): 1920x1080 out of the native
+    // 2560x1440 capture, so the subject shows a third larger than at the game's closest zoom (ticket 46).
+    private const float PromoCrop = 0.75f;
 
     // The shots that show a shoal, refilmed together in one launch whenever shoal motion changes ("spearfishing-promo-shoals").
     public static readonly string[] ShoalShots = { "diver", "thinning", "freshwater", "snorkeler" };
@@ -52,7 +61,7 @@ public sealed class PromoBatch : Batch
     private readonly string name;
     private readonly string[] shots;
 
-    public PromoBatch() : this(null, AllShots) { }
+    public PromoBatch() : this(null, GalleryShots) { }
 
     public PromoBatch(string shot) : this(shot, new[] { shot }) { }
 
@@ -87,6 +96,10 @@ public sealed class PromoBatch : Batch
         public double Start, End;
         public int Ticks;
         public double FilmedSeconds;
+        // Whether soft surf was drawing when the shot started counting (Settle).
+        public bool SoftSurfApplied;
+        // A gallery shot: soft surf must draw on every frame Film plays, not only when the shot starts (ticket 46, round 2).
+        public bool NeedsSoftSurf;
         public readonly List<(string name, double t)> Marks = new();
         public string Problem;
         public void Mark(string name) { if (!Has(name)) Marks.Add((name, Now())); }
@@ -154,7 +167,8 @@ public sealed class PromoBatch : Batch
                 seaMap = Generate(ctx, CoastTile(), "coastal"); // not translated
                 // Waves builds its shore field when the map is drawn; shallow sea is swimmable only after that.
                 yield return Wait.Frames(10);
-                seaSpots = SeaSpots(ctx, seaMap, Math.Max(1, Shots.Count(TakesSeaSpot)));
+                // The diver's scene sits nearer the shore, in shallower water, so its catches show (ticket 46, round 2).
+                seaSpots = SeaSpots(ctx, seaMap, Math.Max(1, Shots.Count(TakesSeaSpot)), shallowFirst: Shots.FirstOrDefault(TakesSeaSpot) == "diver"); // not translated
                 if (seaSpots.Count == 0) throw new SetupException("no swimmable sea near the shore on the coastal map"); // not translated
                 if (Shots.Contains("shark")) deep = DeepSpot(ctx, seaMap); // not translated
             }
@@ -217,6 +231,13 @@ public sealed class PromoBatch : Batch
             {
                 var s = new Shot { Name = name };
                 Current.Game.CurrentMap = name switch { "freshwater" => freshMap, "surf" => surfMap, SurfClipShot => clipMap, _ when ColdShots.Contains(name) => kelpMap, _ => seaMap }; // not translated
+                // Ticket 46: the gallery shots are filmed with soft surf (a session override, cleared in finally) and cropped
+                // by tools/promo.py to the middle PromoCrop of the frame, so the subject is larger than at the closest zoom. The
+                // surf shots set soft surf themselves and keep the whole frame.
+                bool gallery = AllShots.Contains(name);
+                PromoCamera.CropShare = gallery ? PromoCrop : 1f;
+                if (gallery) SoftSurf.SetForSession(true);
+                s.NeedsSoftSurf = gallery;
                 // The clip sets its own date and hour; Prepare would move it to the next morning.
                 if (name != SurfClipShot) Prepare(ctx);
                 var spot = TakesSeaSpot(name) ? seaSpots[next++ % seaSpots.Count] : null;
@@ -234,6 +255,10 @@ public sealed class PromoBatch : Batch
                     "reef" => Reef(ctx, s, spot), // not translated
                     "urchins" => Urchins(ctx, s, kelp), // not translated
                     "predators" => Predators(ctx, s, spot), // not translated
+                    "seafloor" => Seafloor(ctx, s, kelpFrame), // not translated
+                    "shoal" => Shoal(ctx, s, spot), // not translated
+                    "edge" => Edge(ctx, s), // not translated
+                    "balance" => Balance(ctx, s, spot), // not translated
                     "surf" => Surf(ctx, s, surf, surfFrame), // not translated
                     SurfClipShot => SurfClip(ctx, s, clipPlan),
                     "stringer" => Stringer(ctx, s, spot), // not translated
@@ -245,10 +270,14 @@ public sealed class PromoBatch : Batch
                 SharkBatch.Active = false;
                 SharkEncounter.ForcedChance = 0f;
                 TestTemperature.SetValue(null, WarmWater);
+                if (gallery && !s.SoftSurfApplied && s.Problem == null) s.Problem = "soft surf was not drawing when the shot started"; // not translated
                 filmed.Add(s);
+                var shotMap = Find.CurrentMap;
                 ctx.Begin(CaseId(name))
                     .Expect("filmed", true)
                     .Observe("filmed", s.Problem == null).Observe("seconds", (s.End - s.Start).ToString("0.0", CultureInfo.InvariantCulture))
+                    .Observe("softSurf", s.SoftSurfApplied).Observe("horizonEdge", HorizonBridge.EdgeActive(shotMap))
+                    .Observe("horizonRing", HorizonBridge.RingWidth(shotMap)).Observe("cameraSize", Find.CameraDriver.RootSize.ToString("0.#", CultureInfo.InvariantCulture))
                     .Observe("ticksPerRealSecond", s.TicksPerRealSecond.ToString("0.0", CultureInfo.InvariantCulture))
                     .Observe("marks", string.Join(", ", s.Marks.Select(m => m.name)))
                     .Check(s.Problem == null, "the shot was not filmed: " + s.Problem); // not translated
@@ -266,6 +295,7 @@ public sealed class PromoBatch : Batch
             ThreatEvents.Set(ThreatKind.InvasivePredators, predatorsBefore);
             Find.PlaySettings.showZones = showZones;
             PromoCamera.Stop();
+            PromoCamera.CropShare = 1f;
             SoftSurf.SetForSession(null);
             // The clip leaves its map's reef and kelp as generated, even if a pass stopped with them cleared.
             if (clipMap is { Disposed: false } && clipMarks != null) SetClipFloor(ctx, clipMap, clipMarks, bare: false);
@@ -495,7 +525,14 @@ public sealed class PromoBatch : Batch
 
     // Sea scenes spread along the coast: farthest-point picks of open water SwimOutMin to SwimOutMax swim cells out, so each
     // shot shows its own stretch of shore, the wade through Waves' shallows and a swim out. A narrow wade is preferred.
-    private static List<Spot> SeaSpots(BatchContext ctx, Map map, int count)
+    // The diver's shallower scene (ticket 46, round 2): round 1's first catches, 6 to 9 swim cells out, were too deep under
+    // the veil to see.
+    private const int ShallowSwimMin = 2, ShallowSwimMax = 4;
+    // How far from a scene's shore cell natural rock spoils it: soft surf's foam piles up white against a rocky shore, which
+    // round 1's snorkeler and gear shots showed beside the pawn.
+    private const float RockFree = 20f;
+
+    private static List<Spot> SeaSpots(BatchContext ctx, Map map, int count, bool shallowFirst = false)
     {
         var indices = map.cellIndices;
         bool Fish(IntVec3 c) => WavesBridge.IsSwimmableFishingWater(map, c) && WavesBridge.IsSea(c.GetTerrain(map));
@@ -505,26 +542,39 @@ public sealed class PromoBatch : Batch
         int Swim(IntVec3 c) => swim[indices.CellToIndex(c)];
         // Cells from dry land to the water: the wade is what's left after the swim.
         int Wade(IntVec3 c) => Off(c) - Swim(c);
+        bool Rocky(IntVec3 c) => GenRadial.RadialCellsAround(from[indices.CellToIndex(c)], RockFree, true)
+            .Any(n => n.InBounds(map) && n.GetEdifice(map) is { def.building.isNaturalRock: true });
         var inner = CellRect.WholeMap(map).ContractedBy(ZoneRadius + 3);
-        int middle = (SwimOutMin + SwimOutMax + 1) / 2;
-        var reached = inner.Cells.Where(c => Fish(c) && Off(c) > 0 && Swim(c) == middle).ToList();
-        int narrowest = reached.Count > 0 ? reached.Min(Wade) : 0;
-        // Wades up to 4 cells over the narrowest, so the coast still offers several scenes.
-        var candidates = reached.Where(c => Wade(c) <= narrowest + 4).ToList();
+        List<IntVec3> Candidates(int swimOut)
+        {
+            var reached = inner.Cells.Where(c => Fish(c) && Off(c) > 0 && Swim(c) == swimOut).ToList();
+            // Away from rocky shores where any are; otherwise every reached cell.
+            var clear = reached.Where(c => !Rocky(c)).ToList();
+            if (clear.Count > 0) reached = clear;
+            int narrowest = reached.Count > 0 ? reached.Min(Wade) : 0;
+            // Wades up to 4 cells over the narrowest, so the coast still offers several scenes.
+            return reached.Where(c => Wade(c) <= narrowest + 4).ToList();
+        }
+        var candidates = Candidates((SwimOutMin + SwimOutMax + 1) / 2);
         var anchors = new List<IntVec3>();
         // The first scene (the diver's) on the narrowest wade near the centre.
-        if (candidates.Count > 0) anchors.Add(candidates.OrderBy(Wade).ThenBy(c => c.DistanceToSquared(map.Center)).First());
+        var first = shallowFirst ? Candidates((ShallowSwimMin + ShallowSwimMax) / 2) : candidates;
+        if (first.Count > 0) anchors.Add(first.OrderBy(Wade).ThenBy(c => c.DistanceToSquared(map.Center)).First());
         while (anchors.Count < count && candidates.Count > 0)
         {
-            var best = candidates.OrderByDescending(c => anchors.Min(a => a.DistanceToSquared(c))).First();
-            if (anchors.Min(a => a.DistanceTo(best)) < ZoneRadius * 3) break;
+            var best = candidates.OrderByDescending(c => anchors.Count == 0 ? 0 : anchors.Min(a => a.DistanceToSquared(c))).First();
+            // Two zone widths apart: the gallery's five sea scenes found only three at three widths (round 2's first run).
+            if (anchors.Count > 0 && anchors.Min(a => a.DistanceTo(best)) < ZoneRadius * 2) break;
             anchors.Add(best);
         }
-        var scenes = anchors.Select(a => (a, s: MakeSpot(map, a, from, c => Fish(c) && Off(c) > 0 && Swim(c) is >= SwimOutMin and <= SwimOutMax)))
+        var scenes = anchors.Select((a, i) => (a, s: shallowFirst && i == 0
+                ? MakeSpot(map, a, from, c => Fish(c) && Off(c) > 0 && Swim(c) is >= ShallowSwimMin and <= ShallowSwimMax)
+                : MakeSpot(map, a, from, c => Fish(c) && Off(c) > 0 && Swim(c) is >= SwimOutMin and <= SwimOutMax)))
             .Where(p => p.s != null).ToList();
         var spots = scenes.Select(p => p.s).ToList();
-        ctx.Setup($"Developer found {spots.Count} sea scene(s) along the coast, zoned {SwimOutMin} to {SwimOutMax} swim cells out: " +
-                  string.Join("; ", scenes.Select(p => $"shore {p.s.Shore}, wade {Wade(p.a)} cells, {p.s.Water.Count} water cells"))); // not translated
+        ctx.Setup($"Developer found {spots.Count} sea scene(s) along the coast, zoned {SwimOutMin} to {SwimOutMax} swim cells out" +
+                  (shallowFirst ? $" ({ShallowSwimMin} to {ShallowSwimMax} for the first)" : "") + ", away from rock where possible: " +
+                  string.Join("; ", scenes.Select(p => $"shore {p.s.Shore}, wade {Wade(p.a)} cells, {p.s.Water.Count} water cells, {(Rocky(p.a) ? "rock" : "no rock")} near"))); // not translated
         return spots;
     }
 
@@ -660,6 +710,12 @@ public sealed class PromoBatch : Batch
         while (Now() < endAt && Now() - start < maxSeconds)
         {
             if (endAt == double.MaxValue && (ticks >= maxTicks || done())) endAt = Now() + tail;
+            // Round 1 checked soft surf once, at Settle; this holds it for every frame of the shot (ticket 46, round 2).
+            if (s.NeedsSoftSurf && !SoftSurf.Applied && s.Problem == null)
+            {
+                s.Mark("soft-surf-lost"); // not translated
+                s.Problem = "soft surf stopped drawing during the shot"; // not translated
+            }
             int behind = (int)((Now() - start) * TicksPerSecond) - ticks;
             int n = Math.Min(behind, 30);
             if (n > 0)
@@ -675,8 +731,10 @@ public sealed class PromoBatch : Batch
 
     private static IEnumerable<Wait> Settle(Shot s)
     {
-        // Frames for the sky glow and the camera to settle before the shot counts.
-        yield return Wait.Frames(20);
+        // Frames for the sky glow and the camera to settle before the shot counts; more under Endless Horizon, whose stand-in
+        // sections past the edge build through a per-frame queue (HorizonEdge).
+        yield return Wait.Frames(HorizonBridge.EdgeActive(Find.CurrentMap) ? 60 : 20);
+        s.SoftSurfApplied = SoftSurf.Applied;
         s.Start = Now();
     }
 
@@ -687,10 +745,44 @@ public sealed class PromoBatch : Batch
         var diver = Diver(ctx, spot.Shore, SpearfishingDefOf.Spearfishing_PoleSpear);
         var zone = Zone(ctx, spot.Water);
         if (zone == null) { s.Problem = "no zone"; yield break; } // not translated
-        PromoCamera.Follow(diver);
-        foreach (var w in Settle(s)) yield return w;
+        var map = ctx.Map;
+        if (HorizonBridge.EdgeActive(map))
+        {
+            // The title's opening (ticket 46, round 2): wide over the coast where it crosses the map edge, so Endless Horizon's
+            // land and sea show past it, then a zoom in to the diver standing drafted on the shore. Marks "opening" and
+            // "opening-end".
+            diver.drafter.Drafted = true;
+            var wide = CoastAtEdge(map, OpeningSize, out string where, out _, avoidSand: true);
+            var home = diver.DrawPos;
+            home.y = 0f;
+            float close = Find.CameraDriver.config.sizeRange.min;
+            PromoCamera.Script(new[] { (0.0, wide, OpeningSize), (OpeningHold, wide, OpeningSize), (OpeningHold + OpeningZoom, home, close) });
+            ctx.Setup($"Developer aimed the opening's wide hold at {where}, camera size {OpeningSize:0}, zooming in to {diver.LabelShort} at size {close:0.#}"); // not translated
+            foreach (var w in Settle(s)) yield return w;
+            var hold = HoldRestedAndWarm(diver);
+            // Time for Endless Horizon's sections and the edge strips at the wide size to finish building.
+            foreach (var w in Film(s, () => false, 0, hold, tail: OpeningPreRoll)) yield return w;
+            PromoCamera.Roll();
+            s.Mark("opening"); // not translated
+            double until = Now() + OpeningHold + OpeningZoom + 0.3;
+            foreach (var w in Film(s, () => Now() >= until, int.MaxValue, hold, tail: 0)) yield return w;
+            s.Mark("opening-end"); // not translated
+            diver.drafter.Drafted = false;
+            PromoCamera.Follow(diver, close: true);
+        }
+        else
+        {
+            PromoCamera.Follow(diver, close: true);
+            foreach (var w in Settle(s)) yield return w;
+        }
         foreach (var w in Trip(ctx, s, diver, 12000)) yield return w;
     }
+
+    // The opening's wide size (cells of half-height before the crop) and its timing: a hold under the title, then the zoom in.
+    // At size 28 the cropped frame is about 75 by 42 cells and reaches 13 to 22 cells past the edge. At size 40 (32 cells past)
+    // Endless Horizon's fog hazed the frame's far side, and fewer stretches of coast crossed the edge without beach sand.
+    private const float OpeningSize = 28f;
+    private const double OpeningHold = 2.5, OpeningZoom = 4.0, OpeningPreRoll = 2.0;
 
     // Films one dive trip, marking when the diver wades in, first dives, catches, turns home and is ashore.
     private static IEnumerable<Wait> Trip(BatchContext ctx, Shot s, Pawn diver, int maxTicks, double tail = 1.5)
@@ -892,6 +984,10 @@ public sealed class PromoBatch : Batch
     // Wide enough for the furthest zoom (60 cells half-height, about 213 cells across at 16:9) to stay inside the map, and
     // big enough that the sea fills most of that frame: a coast's sea reaches in a share of the map's size (ClipCoastTile).
     private const int SurfClipMapSize = 350;
+    // With Endless Horizon loaded (the promo mod set has it) the land and sea go on past the map edge, so the clip's
+    // wide hold reaches out past the seaward edge and its scripted move is not kept inside the map (the user, 2026-11-22:
+    // reshoot the clip with it active, showing past the edge).
+    internal static bool EndlessHorizon => ModsConfig.IsActive("jongsh.endlesshorizon"); // not translated
     // The close frame's half-height in cells, and how far the pan travels along the shore.
     private const float ClipCloseSize = 13f;
     private const int ClipPanCells = 28;
@@ -1117,9 +1213,16 @@ public sealed class PromoBatch : Batch
                     }
                     // Each close frame must show the surf, not just a sliver of it.
                     if (surf < ClipCloseSize * ClipCloseSize || Math.Abs(last - first) > ClipPanCells * 0.6f) continue;
-                    var wideCentre = Point(Mathf.Clamp(a, HalfA(wide), sizeA - HalfA(wide)), Cross(first, wide, 0.55f));
+                    // Past the edge, the wide hold straddles the map edge nearest the pan along the shore, so the coast and the
+                    // sea run on out of the map (a bay's open sea can be the whole map away, run 20261122-173403).
+                    float wideAlong = Mathf.Clamp(a, HalfA(wide), sizeA - HalfA(wide));
+                    if (EndlessHorizon) wideAlong = a < sizeA / 2f ? 0.3f * HalfA(wide) : sizeA - 0.3f * HalfA(wide);
+                    var wideCentre = Point(wideAlong, Cross(first, wide, 0.55f));
                     int sea = Sum(seaSum, wideCentre, wide * aspect, wide);
-                    float seaShare = sea / (4f * wide * wide * aspect);
+                    // Counted over the part of the frame inside the map.
+                    float inMap = (Mathf.Min(w, wideCentre.x + wide * aspect) - Mathf.Max(0f, wideCentre.x - wide * aspect)) *
+                                  (Mathf.Min(h, wideCentre.z + wide) - Mathf.Max(0f, wideCentre.z - wide));
+                    float seaShare = sea / Mathf.Max(1f, inMap);
                     bool wideSea = seaShare >= 0.5f, enoughLife = life >= ClipLife;
                     // With enough sea life the most sea wins; short of it, the most life.
                     int score = enoughLife ? sea : life;
@@ -1189,7 +1292,102 @@ public sealed class PromoBatch : Batch
             }
             if (s.Problem != null) break;
         }
+        if (s.Problem == null && EndlessHorizon)
+            foreach (var w in ZoomedOut(ctx, s, plan, map)) yield return w;
         SoftSurf.SetForSession(null);
+    }
+
+    // The user, 2026-11-22: a fully zoomed-out still with and without Endless Horizon, and a zoomed-out video of soft surf
+    // past the edge. One camera at the game's furthest zoom over the clip's wide hold, which straddles the map edge: soft
+    // surf on, then Endless Horizon's own draw breaker set so the same frame shows the hard edge.
+    private const double ZoomedOutSeconds = 12.0, ZoomedOutOffSeconds = 4.0;
+
+    // The frame where the coast crosses a map edge (the user, 2026-11-22: the open-sea edge showed too little), so the
+    // coast and its surf visibly run on past it. The edge sits about two thirds across the frame, as in the clip's wide hold.
+    // `outward` is the unit step out across that edge.
+    // With `avoidSand`, only a stretch with no beach sand on its last few rows will do (see the score): past the edge Endless
+    // Horizon draws grey-blue ground where the map has sand there, which ended the sand in a stepped grey line in round 2's
+    // opening and edge shots (and round 1's thinning shot).
+    private static Vector3 CoastAtEdge(Map map, float size, out string where, out Vector3 outward, bool avoidSand = false)
+    {
+        const int SandRows = 2;
+        int Step = avoidSand ? 2 : 6;
+        float aspect = Find.Camera.aspect;
+        int w = map.Size.x, h = map.Size.z;
+        bool Water(int x, int z) => map.terrainGrid.TerrainAt(new IntVec3(x, 0, z)).IsWater;
+        bool Sand(int x, int z) => map.terrainGrid.TerrainAt(new IntVec3(x, 0, z)).defName.Contains("Sand"); // not translated
+        var best = (score: int.MinValue, centre: new Vector3(w / 2f, 0f, h / 2f), where: "the map centre", outward: Vector3.zero); // not translated
+        // Each edge as (vertical, at the low side); along it the frame spans its half-extent on either side.
+        foreach (var (vertical, low) in new[] { (true, true), (true, false), (false, true), (false, false) })
+        {
+            float halfAlong = vertical ? size : size * aspect, halfAcross = vertical ? size * aspect : size;
+            int length = vertical ? h : w;
+            for (int p = (int)halfAlong; p <= length - (int)halfAlong; p += Step)
+            {
+                // Water and land along the border row inside the frame: the most even split is a coast crossing the edge
+                // near the frame's middle, not one running along it.
+                int water = 0, land = 0, across = low ? 0 : (vertical ? w : h) - 1;
+                for (int t = p - (int)halfAlong; t < p + (int)halfAlong; t++)
+                    if (vertical ? Water(across, t) : Water(t, across)) water++; else land++;
+                int sand = 0;
+                if (avoidSand)
+                    for (int r = 0; r < SandRows; r++)
+                    {
+                        int row = low ? r : (vertical ? w : h) - 1 - r;
+                        for (int t = p - (int)(PromoCrop * halfAlong); t < p + (int)(PromoCrop * halfAlong); t++)
+                            if (vertical ? Sand(row, t) : Sand(t, row)) sand++;
+                    }
+                int score = Math.Min(water, land);
+                if (avoidSand)
+                {
+                    // No sand on the border at all (any beach crossing the edge showed the grey line, round 2's fifth run),
+                    // then the most even split of land and sea in the part of the cropped frame inside the map, so the coast
+                    // shows inside while sea runs on past the edge.
+                    int frameLand = 0, frameWater = 0;
+                    int deep = (int)((0.3f + PromoCrop) * halfAcross), wide = (int)(PromoCrop * halfAlong);
+                    for (int d = 0; d < deep; d += 2)
+                    {
+                        int row = low ? d : (vertical ? w : h) - 1 - d;
+                        if (row < 0 || row >= (vertical ? w : h)) continue;
+                        for (int t = Math.Max(0, p - wide); t < Math.Min(length, p + wide); t += 2)
+                            if (vertical ? Water(row, t) : Water(t, row)) frameWater++; else frameLand++;
+                    }
+                    score = sand > 0 ? -sand : Math.Min(frameLand, frameWater);
+                }
+                if (score <= best.score) continue;
+                float inside = 0.3f * halfAcross, a = low ? inside : (vertical ? w : h) - inside;
+                var c = vertical ? new Vector3(a, 0f, p) : new Vector3(p, 0f, a);
+                var outwards = (vertical ? Vector3.right : Vector3.forward) * (low ? -1f : 1f);
+                best = (score, c, $"the {(vertical ? (low ? "west" : "east") : (low ? "south" : "north"))} edge at {p}, {water} water and {land} land cells on the border" + (avoidSand ? $", {sand} sand cells near it" : ""), outwards); // not translated
+            }
+        }
+        where = best.where;
+        outward = best.outward;
+        return best.centre;
+    }
+
+    private IEnumerable<Wait> ZoomedOut(BatchContext ctx, Shot s, SurfClipPlan plan, Map map)
+    {
+        var failed = AccessTools.Field("EndlessHorizon.Patch_DrawClippers:failed"); // not translated
+        float size = Find.CameraDriver.config.sizeRange.max;
+        ClearForClip(map);
+        SoftSurf.SetForSession(true);
+        SetClipFloor(ctx, map, plan.Marks, bare: false);
+        var centre = CoastAtEdge(map, size, out string where, out _);
+        ctx.Setup($"Developer aimed the zoomed-out camera at {where}"); // not translated
+        PromoCamera.Script(new[] { (0.0, centre, size) });
+        foreach (var w in Film(s, () => false, 0, () => ClearForClip(map), tail: PassPreRoll)) yield return w;
+        foreach (var (mark, seconds, edgeOff) in new[] { ("zoomed-out", ZoomedOutSeconds, false), ("zoomed-out-no-horizon", ZoomedOutOffSeconds, true) }) // not translated
+        {
+            failed?.SetValue(null, edgeOff);
+            s.Mark(mark);
+            double until = Now() + seconds;
+            foreach (var w in Film(s, () => Now() >= until, int.MaxValue, () => ClearForClip(map), tail: 0)) yield return w;
+            s.Mark(mark + "-end"); // not translated
+        }
+        failed?.SetValue(null, false);
+        ctx.Setup($"Developer filmed the clip's spot at camera size {size:0} with soft surf on, {ZoomedOutSeconds:0} s with Endless Horizon drawing and " +
+                  $"{ZoomedOutOffSeconds:0} s with its draw breaker (Patch_DrawClippers.failed) set"); // not translated
     }
 
     // 5. A snorkeler floating for recreation, with no zone; the camera follows them.
@@ -1241,6 +1439,126 @@ public sealed class PromoBatch : Batch
         if (!Under() && diver.jobs.curDriver is not JobDriver_SeaTrip) s.Problem = "the diver never went out"; // not translated
         diver.workSettings.SetPriority(SpearfishingDefOf.Spearfishing, 0);
     }
+
+    // ---- Ticket 46, round 2: the visuals and balance sections -----------------------------------------------------------
+
+    private const double SeafloorSeconds = 9.0, EdgeSeconds = 9.0, BalanceSeconds = 16.0;
+    // UI scale 2 for the balance shot: at 1.5 the pane's text was about 20 pixels high in the cut (round 2's first run).
+    private const float SeafloorDrift = 3f, EdgeSize = 16f, BalanceSize = 14f, BalanceStock = 0.72f, BalanceUIScale = 2f;
+
+    // Plays a scripted camera move: a moment on its first keyframe for the sections to build, then the move, marking `mark`
+    // when it starts.
+    private static IEnumerable<Wait> Scripted(Shot s, (double at, Vector3 centre, float size)[] keys, string mark, double seconds)
+    {
+        PromoCamera.Script(keys);
+        foreach (var w in Settle(s)) yield return w;
+        foreach (var w in Film(s, () => false, 0, () => { }, tail: 1.0)) yield return w;
+        PromoCamera.Roll();
+        s.Mark(mark);
+        double until = Now() + seconds;
+        foreach (var w in Film(s, () => Now() >= until, int.MaxValue, () => { }, tail: 0)) yield return w;
+    }
+
+    // The sea floor's brown kelp and reef under soft surf's veil: the middle of the cold coast's richest stretch of brown kelp,
+    // one size out from the closest zoom, with a slow drift along it so the kelp's sway and the veil's motion read against the
+    // floor. (The stretch with the most reef of any kind showed mostly reef blotches in round 2's first run.)
+    private IEnumerable<Wait> Seafloor(BatchContext ctx, Shot s, CellRect frame)
+    {
+        if (frame.Area == 0) { s.Problem = "no brown kelp framed on the cold coast"; yield break; } // not translated
+        float size = Find.CameraDriver.config.sizeRange.min + 1f;
+        var centre = frame.CenterVector3;
+        centre.y = 0f;
+        var drift = new Vector3(SeafloorDrift, 0f, 0f);
+        ctx.Setup($"Developer framed the sea floor's reef and kelp {frame} at camera size {size:0.#}"); // not translated
+        foreach (var w in Scripted(s, new[] { (0.0, centre - drift, size), (SeafloorSeconds, centre + drift, size) }, "seafloor", SeafloorSeconds)) // not translated
+            yield return w;
+    }
+
+    // Fish shoaling round a diver on the swim out and the first dives, the camera following at the closest zoom. Marks as
+    // the diver shot does.
+    private IEnumerable<Wait> Shoal(BatchContext ctx, Shot s, Spot spot)
+    {
+        var diver = Diver(ctx, spot.Shore, SpearfishingDefOf.Spearfishing_PoleSpear, DiveGearDefOf.Spearfishing_GlassMask);
+        if (Zone(ctx, spot.Water) == null) { s.Problem = "no zone"; yield break; } // not translated
+        PromoCamera.Follow(diver, close: true);
+        foreach (var w in Settle(s)) yield return w;
+        // Thirty seconds covers the swim out and the first dives.
+        foreach (var w in Trip(ctx, s, diver, 1800, tail: 0.5)) yield return w;
+    }
+
+    // Soft surf, reef and kelp carrying on past the map edge under Endless Horizon: a slow pan out across the edge where the
+    // coast crosses it, ending with the frame's middle past the edge.
+    private IEnumerable<Wait> Edge(BatchContext ctx, Shot s)
+    {
+        var map = ctx.Map;
+        if (!HorizonBridge.EdgeActive(map)) { s.Problem = "Endless Horizon's edge is not active on the sea map"; yield break; } // not translated
+        var from = CoastAtEdge(map, EdgeSize, out string where, out var outward, avoidSand: true);
+        float halfAcross = Mathf.Abs(outward.x) > 0f ? EdgeSize * Find.Camera.aspect : EdgeSize;
+        var to = from + outward * (0.6f * halfAcross);
+        ctx.Setup($"Developer aimed the edge pan at {where}, size {EdgeSize:0}, from {from} to {to}"); // not translated
+        foreach (var w in Scripted(s, new[] { (0.0, from, EdgeSize), (EdgeSeconds, to, EdgeSize) }, "edge", EdgeSeconds)) yield return w; // not translated
+    }
+
+    // The balance section: a part-fished spearfishing zone, selected with its overlay drawn and the inspect pane open, so the
+    // fish stock, regrowth a day and fish-down limit show; a diver works it. The harness hides the UI while recording, so this
+    // shot shows it, at a larger UI scale so the pane reads in the edit, which crops this shot's bottom-left (promo.py).
+    private IEnumerable<Wait> Balance(BatchContext ctx, Shot s, Spot spot)
+    {
+        Pawn diver = null;
+        Zone_Spearfishing zone = null;
+        if (!SetUp(s, () =>
+            {
+                diver = Diver(ctx, spot.Shore, SpearfishingDefOf.Spearfishing_PoleSpear, DiveGearDefOf.Spearfishing_GlassMask);
+                zone = Zone(ctx, spot.Water) ?? throw new SetupException("no zone"); // not translated
+                // Part fished, so the pane shows regrowth: a full water gains nothing a day.
+                for (int n = 0; n < 5000 && zone.FishStockFraction > BalanceStock; n++) zone.TakeCatch(zone.Cells.RandomElement(), 0.5f);
+                ctx.Setup($"Developer drew the zone's stock down to {zone.FishStockFraction:P0} (fish-down limit {zone.FishDownLimit:P0})"); // not translated
+            })) yield break;
+        var hideUI = AccessTools.Field(typeof(RunRecording), "hideUI"); // not translated
+        object hidden = hideUI?.GetValue(null);
+        float scale = Prefs.UIScale;
+        bool zones = Find.PlaySettings.showZones;
+        // The bottom button bar and every tooltip stay hidden: the mouse rests wherever the window left it, and in round 2's
+        // second run it sat on the Architect button, whose tooltip covered the pane.
+        var quiet = new Harmony(Harness.Settings.HarmonyId + ".promo-balance"); // not translated
+        try
+        {
+            int skipped = 0;
+            foreach (var onGUI in new[] { AccessTools.Method("RimWorld.MainButtonsRoot:MainButtonsOnGUI"), AccessTools.Method("Verse.TooltipHandler:DoTooltipGUI") }) // not translated
+                if (onGUI != null) { quiet.Patch(onGUI, prefix: new HarmonyMethod(typeof(PromoBatch), nameof(SkipOnGUI))); skipped++; }
+            ctx.Setup($"Developer hid {skipped} of 2 UI parts (the bottom button bar, tooltips)"); // not translated
+            Find.PlaySettings.showZones = true;
+            hideUI?.SetValue(null, false);
+            Prefs.UIScale = BalanceUIScale;
+            void Selected()
+            {
+                if (Find.Selector.IsSelected(zone)) return;
+                Find.Selector.ClearSelection();
+                Find.Selector.Select(zone, playSound: false);
+                Find.MainTabsRoot.SetCurrentTab(MainButtonDefOf.Inspect, playSound: false);
+            }
+            Selected();
+            // The zone sits right of and a little above the screen's middle, clear of the pane in the cropped bottom-left.
+            var centre = new Vector3((float)zone.Cells.Average(c => c.x) + 0.5f, 0f, (float)zone.Cells.Average(c => c.z) + 0.5f);
+            PromoCamera.At(centre + new Vector3(0.25f * BalanceSize, 0f, 0.1f * BalanceSize), BalanceSize);
+            ctx.Setup($"Developer selected the zone, showed zones and the UI at scale {BalanceUIScale} and opened the inspect pane"); // not translated
+            foreach (var w in Settle(s)) yield return w;
+            s.Mark("balance"); // not translated
+            double until = Now() + BalanceSeconds;
+            foreach (var w in Film(s, () => Now() >= until, int.MaxValue, Kit.All(Selected, HoldRestedAndWarm(diver)), tail: 0)) yield return w;
+        }
+        finally
+        {
+            quiet.UnpatchAll(quiet.Id);
+            Find.Selector.ClearSelection();
+            Prefs.UIScale = scale;
+            if (hidden != null) hideUI.SetValue(null, hidden);
+            Find.PlaySettings.showZones = zones;
+            diver.workSettings.SetPriority(SpearfishingDefOf.Spearfishing, 0);
+        }
+    }
+
+    private static bool SkipOnGUI() => false;
 
     // Runs a shot's set-up, turning a setup failure into the shot's problem so the shots after it still film. Set-up lives
     // outside the shots' iterators, which can't yield inside a try with a catch.
@@ -1489,6 +1807,7 @@ public sealed class PromoBatch : Batch
             })) yield break;
         PromoCamera.Fit(barren.ExpandedBy(4), 0f);
         foreach (var w in Settle(s)) yield return w;
+        ctx.Setup($"Developer framed the barren {barren} at camera size {Find.CameraDriver.RootSize:0.#} (closest {Find.CameraDriver.config.sizeRange.min:0.#})"); // not translated
         s.Mark("barren"); // not translated
         foreach (var w in Film(s, () => false, 0, () => { }, tail: 3)) yield return w;
         Pawn diver = null;
@@ -1601,20 +1920,36 @@ public static class PromoCamera
     private static Vector3 position;
     private static bool snap;
 
+    // The share of the frame's middle the edit keeps (1 keeps all of it): Fit sizes the frame so that share holds the rect,
+    // and the map clamp keeps only that share inside the map, because the rest is cropped away.
+    public static float CropShare = 1f;
+
     public static void Fit(CellRect rect, float margin)
     {
         float aspect = Find.Camera.aspect;
         // Capped so a spread-out natural spot still shows the divers at a readable size.
-        size = Mathf.Min(Mathf.Max(rect.Height / 2f + margin, (rect.Width / 2f + margin) / aspect), 24f);
+        size = Mathf.Min(Mathf.Max(rect.Height / 2f + margin, (rect.Width / 2f + margin) / aspect) / CropShare, 24f);
         var centre = new Vector3(rect.minX + rect.Width / 2f, 0f, rect.minZ + rect.Height / 2f);
         target = () => centre;
+        keys = null;
         snap = true;
     }
 
+    // A fixed frame on a point at a given size.
+    public static void At(Vector3 centre, float frameSize)
+    {
+        size = frameSize;
+        target = () => centre;
+        keys = null;
+        snap = true;
+    }
+
+    // Ends any scripted move, which otherwise wins over the follow (the diver's opening, ticket 46 round 2).
     public static void Follow(Pawn pawn, bool close = false)
     {
         size = close ? 0f : 12f;
         target = () => pawn.Spawned ? pawn.DrawPos : position;
+        keys = null;
         snap = true;
     }
 
@@ -1673,9 +2008,16 @@ public static class PromoCamera
             snap = false;
             s = Mathf.Max(size, Find.CameraDriver.config.sizeRange.min);
         }
-        // Kept inside the map so a spot near the edge never shows the black past it.
+        // Kept inside the map so a spot near the edge never shows the black past it, except under Endless Horizon, which draws
+        // past the edge: a scripted move whenever it is loaded, and a fit or follow while the horizon edge is active on the map,
+        // so a tripped edge falls back to the clamp (ticket 46).
+        if (keys != null ? PromoBatch.EndlessHorizon : HorizonBridge.EdgeActive(Find.CurrentMap))
+        {
+            Find.CameraDriver.SetRootPosAndSize(position, s);
+            return;
+        }
         var map = Find.CurrentMap.Size;
-        float halfX = s * Find.Camera.aspect, halfZ = s;
+        float halfX = s * Find.Camera.aspect * CropShare, halfZ = s * CropShare;
         var shown = position;
         shown.x = map.x > halfX * 2f ? Mathf.Clamp(shown.x, halfX, map.x - halfX) : map.x / 2f;
         shown.z = map.z > halfZ * 2f ? Mathf.Clamp(shown.z, halfZ, map.z - halfZ) : map.z / 2f;

@@ -1,6 +1,21 @@
 # Restore sea floor icon and mark: approval record
 
-**Status:** approved 2026-11-18: candidate A, cutting and arrow, for both the icon and the mark. Ticket: `.scratch/fish-recovery/issues/06-restoration-icon-and-mark.md`. The other candidates stay here for history.
+**Status:** flat candidate C selected 2026-11-23 for both the icon and the mark ("I like C"). In-game review is pending. The original A, approved 2026-11-18, is retained below for history. Ticket: `.scratch/fish-recovery/issues/06-restoration-icon-and-mark.md`.
+
+## Flat redraw, 2026-11-23
+
+The author asked for a flatter design and picked C, a coral cutting and kelp blade on a ground line with a down arrow. The icon uses flat coral, kelp and light fills; the matching cell mark is light monochrome. Both have a black outline. The 64 px exports and 256 px masters are in `art/restoration/flat-candidates/`, made by `python -I art/restoration/flat_candidates.py`. The comparison with the earlier design, modeled water and vanilla designators is `work/contact-sheets/restoration-flat-candidates.png` (ignored).
+
+Selected exports copied to `Textures/UI/Designators/Spearfishing_RestoreSeaFloor.png` and `Textures/Designations/Spearfishing_RestoreSeaFloor.png`:
+
+- Icon SHA-256: `4c9d17e7553300d8d390f2e5987083a875e6117512b4f059370be24da5dc5176`.
+- Mark SHA-256: `732bb368e4a7b708559ebc3314cfb44787ee056de1960b597b7e6a231532dcd5`.
+- Icon master SHA-256: `4678ba243eac1d336d5862417e66265dcf2334862475a7f5de90b8975f3a6b69`.
+- Mark master SHA-256: `6efc463fe943dbe7670184c985c02e74632fa4a926cc92865868dc2fa7f8a1ea`.
+
+Both game versions built and the restoration batch passed 5/5 on RimWorld 1.7, seed 1, run `20261123-100835-spearfishing-restoration-s1-27e11da9`. Its screenshot is `work/contact-sheets/restoration-flat-ingame.png` (ignored); visual review remains pending.
+
+## Original design, 2026-11-18
 
 ## Pieces
 

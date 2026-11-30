@@ -210,7 +210,7 @@ def hero():
     card((24, 1530, 784, 1960))
     card((812, 1530, 1576, 1960))
     text(64, 1568, "Requirements", 48, SAND, title=True)
-    y = para(64, 1650, "Harmony and RimWorld: Waves 1.3.0 or later.", 680, 38)
+    y = para(64, 1650, "Harmony and RimWorld: Waves.", 680, 38)
     para(64, y + 20, "Odyssey, Living Waters and Dubs Bad Hygiene supported.", 680, 34, MUTED)
     text(852, 1568, "Save games", 48, SAND, title=True)
     y = para(852, 1650, "Can be added mid-save.", 680, 38)

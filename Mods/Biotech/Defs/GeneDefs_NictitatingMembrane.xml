@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Loaded only with Biotech (LoadFolders.xml). Its dive success comes from StatPart_NictitatingMembrane, which
+       Patches/Stats_DiveSuccess_Membrane.xml adds to Spearfishing_DiveSuccess: a plain statOffsets would add to a mask. -->
+  <GeneDef>
+    <defName>Spearfishing_NictitatingMembrane</defName>
+    <label>nictitating membrane</label>
+    <description>Carriers of this gene have a clear inner eyelid that shields their eyes under water. They see fish as well as through a glass mask, so they dive with +20% dive success. The membrane doesn't add to a mask: a mask helps a carrier only by what it gives beyond a glass mask.</description>
+    <iconPath>UI/Icons/Genes/Spearfishing_NictitatingMembrane</iconPath>
+    <displayCategory>Spearfishing_Diving</displayCategory>
+    <displayOrderInCategory>100</displayOrderInCategory>
+    <biostatCpx>1</biostatCpx>
+    <biostatMet>-1</biostatMet>
+  </GeneDef>
+
+</Defs>

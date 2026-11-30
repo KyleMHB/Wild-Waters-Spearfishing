@@ -155,14 +155,17 @@ public static class DiveRules
     }
 
     // Dive success also lengthens each dive: a masked diver stays down longer, so a trip has fewer surface breaks per dive time.
-    public static int DiveTicksFor(int skillLevel, float diveSuccess) => (int)(DiveTicksAtSkill(skillLevel) * diveSuccess + 0.5f);
+    // breathHold is the diver's breath hold stat (1 by default, 1.5 with the enlarged spleen gene), multiplied in with it.
+    public static int DiveTicksFor(int skillLevel, float diveSuccess, float breathHold = 1f) =>
+        (int)(DiveTicksAtSkill(skillLevel) * diveSuccess * breathHold + 0.5f);
 
-    // A snorkeler's freedive at their Melee skill.
-    public static int FreediveTicksFor(int meleeLevel) => (int)(DiveTicksAtSkill(meleeLevel) * FreediveShareOfDive + 0.5f);
+    // A snorkeler's freedive at their Melee skill, times their breath hold.
+    public static int FreediveTicksFor(int meleeLevel, float breathHold = 1f) =>
+        (int)(DiveTicksAtSkill(meleeLevel) * FreediveShareOfDive * breathHold + 0.5f);
 
-    // The shortest dive at this dive success, the skill-0 length (ticket 25): what a trip must have the Rest for to set out,
-    // and to dive again.
-    public static int ShortestDiveTicks(float diveSuccess) => DiveTicksFor(0, diveSuccess);
+    // The shortest dive at this dive success and breath hold, the skill-0 length (ticket 25): what a trip must have the Rest
+    // for to set out, and to dive again.
+    public static int ShortestDiveTicks(float diveSuccess, float breathHold = 1f) => DiveTicksFor(0, diveSuccess, breathHold);
 
     // The surface's share of the dive before it for a diver with this surface rest factor (the pawn stat, 1 without gear).
     public static float SurfaceShare(float surfaceRestFactor) => SurfaceShareOfDive * surfaceRestFactor;
@@ -195,4 +198,30 @@ public static class DiveRules
         float chance = BaseChanceScale * SkillFactor(skillLevel) * divePower * stockFraction * diveSuccess * floorFactor * yieldFactor;
         return chance < 0f ? 0f : chance > MaxChance ? MaxChance : chance;
     }
+
+    // ---- The dive shadow's turn (ticket 47) -------------------------------------------------------------------------------
+    // The shadow turns about the middle of the body at a rate that grows with the diver's smoothed speed, in cells per real
+    // second: SlowRollTurnSpeed (degrees per second) at SlowRollSpeed or slower, so a diver nearly still at the spot sculls
+    // slowly round, rising evenly to FullTurnSpeed at FullTurnFromSpeed. A diver swims under the water at about 0.57 cells a
+    // second at 1x (run 20261121-095022), so at 1x a reversal there takes over a second; at 3x it turns at the full rate.
+    public const float SlowRollTurnSpeed = 90f, FullTurnSpeed = 270f;
+    public const float SlowRollSpeed = 0.3f, FullTurnFromSpeed = 1.2f;
+
+    public static float DiveShadowTurnRate(float speed)
+    {
+        float k = (speed - SlowRollSpeed) / (FullTurnFromSpeed - SlowRollSpeed);
+        k = k < 0f ? 0f : k > 1f ? 1f : k;
+        return SlowRollTurnSpeed + (FullTurnSpeed - SlowRollTurnSpeed) * k;
+    }
+
+    // ---- The depth fade's floor (readability ticket 02) ------------------------------------------------------------------
+    // The dive shadow and the shoal fish shrink and fade with the swim depth (0 shallowest, 1 deepest). On a lake or river
+    // that fade stops at FreshwaterFadeDepthCap, so a deep lake reads about as clearly as a river and stays softer and
+    // smaller than shallow water. The sea keeps its full fade (SeaFadeDepthCap 1). Only size and alpha use this depth; the
+    // blur level, the shark and the predators keep the water's own depth.
+    public const float FreshwaterFadeDepthCap = 0.2f, SeaFadeDepthCap = 1f;
+
+    public static float FadeDepth(float depth, bool freshwater) => FadeDepth(depth, freshwater ? FreshwaterFadeDepthCap : SeaFadeDepthCap);
+
+    public static float FadeDepth(float depth, float cap) => depth < 0f ? 0f : depth > cap ? cap : depth;
 }

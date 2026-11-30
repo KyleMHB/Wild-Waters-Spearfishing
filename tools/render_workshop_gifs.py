@@ -20,10 +20,11 @@ OUT = ROOT / "docs" / "images" / "workshop"
 HARNESS = Path(os.environ.get("RIMWORLD_DEV_TESTS_ROOT", str(ROOT.parent / "RimWorldDevTests")))
 
 # name: (shot, mark, seconds before, seconds after, crop width, crop height, crop centre x, crop centre y)
+# A negative "before" starts after the mark: the kelp clip's first third of a second still shows the previous shot's map.
 GIFS = {
     "spearfishing-dive": ("diver", "swim-facedown", 0.5, 5.0, 640, 360, 940, 570),
     "spearfishing-shoal": ("freshwater", "river-catch", 3.6, 1.4, 960, 540, 960, 540),
-    "spearfishing-kelp": ("kelp", "kelp", 0.0, 5.0, 1280, 720, 1100, 400),
+    "spearfishing-kelp": ("kelp", "kelp", -0.5, 5.5, 1280, 720, 1100, 400),
 }
 WIDTH, FPS = 560, 12
 

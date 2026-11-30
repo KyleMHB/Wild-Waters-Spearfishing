@@ -17,9 +17,9 @@ public partial class MapComponent_FishStock : MapComponent
     private byte[] reef;
     private int reefCount, kelpCount;
 
-    // Habitat restoration (fish recovery ticket 03): the cells divers restored or restored floor spread to, each counting the
-    // hours to its next spread. Natural and artificial reef are never here, so they never spread.
-    private readonly RestorationSpread restored = new();
+    // Grown floor (ADR 0025): the cells a starter or a frame turned into reef or kelp. Natural reef and kelp are never here. It
+    // decides where the nursery places frames and which nursery cells the overlay shades. Cell indices, saved as "grownCells".
+    private readonly HashSet<int> grown = new();
 
     public MapComponent_FishStock(Map map) : base(map)
     {
@@ -71,6 +71,15 @@ public partial class MapComponent_FishStock : MapComponent
 
     public FloorMark MarkAt(IntVec3 cell) => MarkAt(map.cellIndices.CellToIndex(cell));
 
+    // The mark the reef grid holds for a cell, whatever covers it and whether or not urchins grazed it, leaving out floor divers
+    // restored: the reef beyond the map edge continues these (horizon-edge ticket 02). An artificial reef's cell can't be told
+    // from generated reef, so it counts.
+    public FloorMark GeneratedMarkAt(IntVec3 cell)
+    {
+        int index = map.cellIndices.CellToIndex(cell);
+        return reef == null || grown.Contains(index) ? FloorMark.Bare : (FloorMark)reef[index];
+    }
+
     public bool IsReef(int index) => MarkAt(index) == FloorMark.Reef;
 
     public bool IsReef(IntVec3 cell) => IsReef(map.cellIndices.CellToIndex(cell));
@@ -105,8 +114,12 @@ public partial class MapComponent_FishStock : MapComponent
         int index = map.cellIndices.CellToIndex(cell);
         FloorMark now = reef == null ? FloorMark.Bare : (FloorMark)reef[index];
         if (now == mark) return;
-        // Cleared floor is no longer restored floor.
-        if (mark == FloorMark.Bare) restored.Remove(index);
+        // Cleared floor is no longer restored floor, and a nursery cell shades as waiting again.
+        if (mark == FloorMark.Bare && grown.Contains(index))
+        {
+            grown.Remove(index);
+            nursery?.Notify_ShadeChanged(index);
+        }
         reef ??= new byte[map.cellIndices.NumGridCells];
         Count(now, -1);
         Count(mark, 1);
@@ -119,37 +132,29 @@ public partial class MapComponent_FishStock : MapComponent
         map.mapDrawer.MapMeshDirty(cell, (ulong)MapMeshFlagDefOf.Terrain, regenAdjacentCells: true, regenAdjacentSections: false);
     }
 
-    public bool IsRestored(IntVec3 cell) => restored.IsRestored(map.cellIndices.CellToIndex(cell));
+    public bool IsGrown(IntVec3 cell) => grown.Contains(map.cellIndices.CellToIndex(cell));
 
-    public int RestoredCellCount => restored.Count;
+    public int GrownCellCount => grown.Count;
 
-    // Hours until a restored cell next spreads; -1 if it is not restored.
-    public int HoursToSpread(IntVec3 cell) => restored.HoursLeft(map.cellIndices.CellToIndex(cell));
-
-    // Restores one cell (habitat restoration): it takes `kind`, joins the restored floor that spreads, and loses its mark.
-    public void Restore(IntVec3 cell, FloorMark kind)
+    // Grows one cell (ADR 0025): it takes `kind` and joins the grown floor the nursery places frames beside. It stays in the
+    // reef nursery.
+    public void Grow(IntVec3 cell, FloorMark kind)
     {
         if (kind == FloorMark.Bare) return;
         SetMark(cell, kind);
-        restored.Add(map.cellIndices.CellToIndex(cell));
-        Designation mark = map.designationManager.DesignationAt(cell, RestorationDefOf.Spearfishing_RestoreSeaFloor);
-        if (mark != null) map.designationManager.RemoveDesignation(mark);
+        int index = map.cellIndices.CellToIndex(cell);
+        grown.Add(index);
+        // A grown nursery cell shades fainter (ticket 09).
+        nursery?.Notify_ShadeChanged(index);
     }
 
-    // Runs `hours` of restored floor's spread: each restored cell that comes due copies its own kind onto one marked bare
-    // neighbour. The hourly tick calls this with 1 while fish stock management is on; the count waits while it is off.
-    // Returns the number of spreads.
-    public int AdvanceRestoration(int hours)
+    // A map that finishes loading or generating first turns old restoration designations into nursery cells, then takes the
+    // current fish stock management setting (ManagementGate), so a switch made at the main menu reaches it.
+    public override void FinalizeInit()
     {
-        if (restored.Count == 0) return 0;
-        return restored.Advance(hours, map.Size.x, map.Size.z, IsReefOrKelp,
-            to => HabitatRestoration.CanTake(map, map.cellIndices.IndexToCell(to)), count => Rand.Range(0, count),
-            (from, to) => Restore(map.cellIndices.IndexToCell(to), (FloorMark)reef[from]));
+        ConvertOldRestorationMarks();
+        ManagementGate.Apply(map);
     }
-
-    // A map that finishes loading or generating takes the current fish stock management setting (ManagementGate), so a
-    // switch made at the main menu reaches it.
-    public override void FinalizeInit() => ManagementGate.Apply(map);
 
     private void Count(FloorMark mark, int by)
     {
@@ -163,7 +168,8 @@ public partial class MapComponent_FishStock : MapComponent
     public override void MapComponentTick()
     {
         if (Find.TickManager.TicksGame % GenDate.TicksPerHour != 0) return;
-        if (FishStockManagement.On) AdvanceRestoration(1);
+        PruneStalePlans();
+        PlaceNurseryFrames();
         if (FishStockManagement.On) AdvanceUrchins(1);
         if (stock == null && loadedBodies == null) return;
         // Invasive predators grow whether or not the water is fished (threat events ticket 03).
@@ -211,15 +217,19 @@ public partial class MapComponent_FishStock : MapComponent
         // Kelp shares the reef grid (ticket 38), so saves gain no field and old saves load unchanged.
         byte[] reefSaved = saving && reefCount + kelpCount > 0 ? reef : null;
         DataExposeUtility.LookByteArray(ref reefSaved, "reef");
-        // Restored floor and its spread counts (ticket 03), written only while there is some.
-        List<int> restoredCells = null, restoredHours = null;
-        if (saving) restored.Save(out restoredCells, out restoredHours);
-        if (!saving || restoredCells != null)
+        // Grown floor (ADR 0025), written only while there is some.
+        List<int> grownCells = saving && grown.Count > 0 ? new List<int>(grown) : null;
+        if (!saving || grownCells != null) Scribe_Collections.Look(ref grownCells, "grownCells", LookMode.Value);
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
         {
-            Scribe_Collections.Look(ref restoredCells, "restoredCells", LookMode.Value);
-            Scribe_Collections.Look(ref restoredHours, "restoredHours", LookMode.Value);
+            grown.Clear();
+            if (grownCells != null) grown.UnionWith(grownCells);
         }
-        if (Scribe.mode == LoadSaveMode.LoadingVars) restored.Load(restoredCells, restoredHours);
+        // The reef nursery (ticket 08), written only while it has cells.
+        Nursery.ExposeData();
+        // What each artificial reef frame will grow into (ticket 10), written only while some has a plan.
+        ExposeFramePlans(saving);
+        ExposeNurseryBlueprints(saving);
         // An urchin barren and its recovering cells (threat events ticket 02), written only while there are some.
         ExposeUrchins();
         // Active threat outbreaks, written only while there is one.

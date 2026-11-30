@@ -113,9 +113,7 @@ public class PerformanceBatch : Batch
         var owned = Harmony.GetAllPatchedMethods().ToList()
             .SelectMany(m => Harmony.GetPatchInfo(m) is { } info ? info.Prefixes.Concat(info.Postfixes).Concat(info.Finalizers) : Enumerable.Empty<Patch>())
             .Where(p => p.owner == SpearfishingMod.HarmonyId).Select(p => p.PatchMethod).Distinct().ToList();
-        // The horizon edge's patches (its draw postfix and the Learn capture) run in the frame, not the tick.
-        foreach (var m in owned) timed.Add((m, m.DeclaringType?.Namespace == "Spearfishing" && (m.DeclaringType.Name.StartsWith("Patch_", StringComparison.Ordinal) || // not translated
-                                                 m.DeclaringType == typeof(HorizonEdge) || m.DeclaringType == typeof(HorizonBridge))));
+        foreach (var m in owned) timed.Add((m, m.DeclaringType?.Namespace == "Spearfishing" && m.DeclaringType.Name.StartsWith("Patch_", StringComparison.Ordinal))); // not translated
         void Add(Type type, string name, bool frame = false)
         {
             var m = AccessTools.Method(type, name);
@@ -164,10 +162,11 @@ public class PerformanceBatch : Batch
                   $"{failed} could not be timed), the whole game tick, and counted calls to {stockMethods.Count} fish stock model methods");
     }
 
-    // ---- Endless Horizon one-off builds (horizon-edge ticket 05) ---------------------------------------------------------
-    // Under --mods endless-horizon-soft-surf: the edge's builds that run whole in one frame (one queued strip layer, the swell
-    // field over the map and ring, the reef layout beyond the edge), timed per call for their longest single call. Setup lines
-    // only, no planned case: the seam tier never runs this batch with Endless Horizon.
+    // ---- Endless Horizon one-off builds (horizon-edge ticket 05, horizon-api ticket 01) -----------------------------------
+    // Under --mods endless-horizon-soft-surf: the edge work still Spearfishing's own, each of which runs whole in one frame (one
+    // slice of the ring build step, one edge layer's Regenerate on one strip, the swell field over the map and ring), timed per
+    // call for their longest single call. Endless Horizon runs the step and the layers within its own frame budget, but stops
+    // only between calls. Setup lines only, no planned case: the seam tier never runs this batch with Endless Horizon.
     private sealed class OneOff
     {
         public string Name;
@@ -175,10 +174,10 @@ public class PerformanceBatch : Batch
     }
 
     private static readonly Dictionary<MethodBase, OneOff> oneOffs = new();
-    // HorizonEdge.Apply's calls by the layer type they built (its private LayerType argument's Type field).
-    private static readonly Dictionary<string, OneOff> applyByLayer = new();
-    private static MethodBase applyMethod, regenerateLayerMethod;
-    private static FieldInfo layerTypeType;
+    // Layer builds by layer type, on an edge strip (one Regenerate) or over the map (one MapDrawer.RegenerateLayerNow).
+    private static readonly Dictionary<string, OneOff> byLayer = new();
+    private static MethodBase regenerateLayerMethod;
+    private static readonly HashSet<MethodBase> layerRegenerates = new();
 
     private static void OneOffBegin(out long __state) => __state = Stopwatch.GetTimestamp();
 
@@ -189,54 +188,69 @@ public class PerformanceBatch : Batch
         o.Max = Math.Max(o.Max, elapsed);
     }
 
-    private static void OneOffEnd(long __state, MethodBase __originalMethod, object[] __args)
+    private static readonly FieldInfo layerSection = AccessTools.Field(typeof(SectionLayer), "section"); // not translated
+
+    private static void OneOffEnd(long __state, MethodBase __originalMethod, object __instance, object[] __args)
     {
         long elapsed = Stopwatch.GetTimestamp() - __state;
-        if (!oneOffs.TryGetValue(__originalMethod, out var o)) return;
-        Count(o, elapsed);
-        string layer, prefix;
-        if (__originalMethod == applyMethod && __args.Length >= 3 && __args[2] != null)
+        string layer;
+        if (layerRegenerates.Contains(__originalMethod))
         {
-            layerTypeType ??= AccessTools.Field(__args[2].GetType(), "Type"); // not translated
-            layer = (layerTypeType?.GetValue(__args[2]) as Type)?.Name ?? "?"; // not translated
-            prefix = "edge "; // not translated
+            // Only edge strips' builds: map sections' are counted by RegenerateLayerNow over the whole map.
+            if (__instance is not SectionLayer l || layerSection.GetValue(l) is not Section s || s.botLeft.InBounds(s.map)) return;
+            layer = "edge " + l.GetType().Name; // not translated
         }
-        else if (__originalMethod == regenerateLayerMethod && __args.Length >= 1 && __args[0] is Type mapLayer)
+        else
         {
-            layer = mapLayer.Name;
-            prefix = "map "; // not translated
+            if (!oneOffs.TryGetValue(__originalMethod, out var o)) return;
+            Count(o, elapsed);
+            if (__originalMethod != regenerateLayerMethod || __args.Length < 1 || __args[0] is not Type mapLayer) return;
+            layer = "map " + mapLayer.Name; // not translated
         }
-        else return;
-        if (!applyByLayer.TryGetValue(prefix + layer, out var l)) applyByLayer[prefix + layer] = l = new OneOff { Name = prefix + layer };
-        Count(l, elapsed);
+        if (!byLayer.TryGetValue(layer, out var by)) byLayer[layer] = by = new OneOff { Name = layer };
+        Count(by, elapsed);
     }
 
     private static void InstrumentOneOffs(Harmony harmony, BatchContext ctx)
     {
         oneOffs.Clear();
-        foreach (var (type, name) in new[] { (typeof(HorizonEdge), "Apply"), (typeof(SwellField), "Build"), (typeof(SwellField), "RegenerateIfStale"), // not translated
-                     (typeof(ReefBeyondEdge), "Generate"), (typeof(MapDrawer), nameof(MapDrawer.RegenerateLayerNow)) }) // not translated
+        layerRegenerates.Clear();
+        var begin = new HarmonyMethod(typeof(PerformanceBatch), nameof(OneOffBegin));
+        var end = new HarmonyMethod(typeof(PerformanceBatch), nameof(OneOffEnd));
+        // The ring build step's slices: each MoveNext of ReefBeyondEdge.Lay is one slice Endless Horizon runs in a frame.
+        var lay = AccessTools.Method(typeof(ReefBeyondEdge), "Lay"); // not translated
+        var laySlice = lay == null ? null : AccessTools.EnumeratorMoveNext(lay);
+        var timed = new List<(MethodBase method, string name)>
         {
-            var m = AccessTools.Method(type, name);
+            (laySlice, "ring build step slice (ReefBeyondEdge.Lay)"), // not translated
+            (AccessTools.Method(typeof(SwellField), "Build"), "SwellField.Build"), // not translated
+            (AccessTools.Method(typeof(SwellField), "RegenerateIfStale"), "SwellField.RegenerateIfStale"), // not translated
+            (AccessTools.Method(typeof(MapDrawer), nameof(MapDrawer.RegenerateLayerNow)), "MapDrawer.RegenerateLayerNow"), // not translated
+        };
+        foreach (var (m, name) in timed)
+        {
             if (m == null) continue;
-            oneOffs[m] = new OneOff { Name = $"{type.Name}.{name}" };
-            if (type == typeof(HorizonEdge)) applyMethod = m;
-            if (type == typeof(MapDrawer)) regenerateLayerMethod = m;
-            harmony.Patch(m, prefix: new HarmonyMethod(typeof(PerformanceBatch), nameof(OneOffBegin)), postfix: new HarmonyMethod(typeof(PerformanceBatch), nameof(OneOffEnd)));
+            oneOffs[m] = new OneOff { Name = name };
+            if (m.DeclaringType == typeof(MapDrawer)) regenerateLayerMethod = m;
+            harmony.Patch(m, prefix: begin, postfix: end);
         }
-        ctx.Setup($"Developer timed the horizon edge's one-off builds per call: {string.Join(", ", oneOffs.Values.Select(o => o.Name))}");
+        // Each edge layer's own Regenerate (the floor overlays share one).
+        foreach (var type in new[] { typeof(SectionLayer_SurfVeil), typeof(SectionLayer_SurfFoam), typeof(SectionLayer_SurfRoller), typeof(SectionLayer_Swell), typeof(SectionLayer_FloorOverlay) })
+            if (AccessTools.DeclaredMethod(type, nameof(SectionLayer.Regenerate)) is { } regenerate && layerRegenerates.Add(regenerate))
+                harmony.Patch(regenerate, prefix: begin, postfix: end);
+        ctx.Setup($"Developer timed the horizon edge's one-off builds per call: {string.Join(", ", oneOffs.Values.Select(o => o.Name))}, and each edge layer's Regenerate on a strip");
     }
 
     private static void ResetOneOffs()
     {
         foreach (var o in oneOffs.Values) o.Calls = o.Max = o.Total = 0;
-        applyByLayer.Clear();
+        byLayer.Clear();
     }
 
     private static string Describe(IEnumerable<OneOff> list) => string.Join("; ", list.Where(o => o.Calls > 0)
         .Select(o => $"{o.Name} {o.Calls} calls, longest {Ms(o.Max):0.00} ms, total {Ms(o.Total):0.00} ms"));
 
-    private static string OneOffSummary() => Describe(oneOffs.Values) + "; by layer (edge = one strip's HorizonEdge.Apply, map = MapDrawer.RegenerateLayerNow over every section): " + Describe(applyByLayer.Values.OrderByDescending(o => o.Max));
+    private static string OneOffSummary() => Describe(oneOffs.Values) + "; by layer (edge = one strip's Regenerate, map = MapDrawer.RegenerateLayerNow over every section): " + Describe(byLayer.Values.OrderByDescending(o => o.Max));
 
     // The longest and median frame over the next frames, from the frame clock.
     private sealed class FrameSpan
@@ -284,33 +298,36 @@ public class PerformanceBatch : Batch
         foreach (var w in MeasureFrames(HitchFrames, baseline)) yield return w;
         ctx.Setup("Horizon edge baseline, camera on the west edge, nothing rebuilt; " + Line("baseline", baseline));
 
-        // Ticket 02's first reef layout per map: forgotten, then every strip layer queued, as a new Endless Horizon state does.
+        // A whole rebuild of Spearfishing's edge, as a new ring or a soft surf change gives: the ring build step (the reef laid
+        // out again) and every edge layer on every strip, run by Endless Horizon over the frames after its debounce.
         ResetOneOffs();
         var reef = new FrameSpan();
-        foreach (var w in MeasureFrames(HitchFrames, reef, () =>
-                 {
-                     ReefBeyondEdge.ForgetForDeveloperTests(map);
-                     HorizonEdge.RebuildAllForDeveloperTests(map);
-                 })) yield return w;
-        ctx.Setup($"Developer forgot the reef layout beyond the edge and queued every strip layer; {HorizonEdge.PendingForDeveloperTests(map)} still queued after; " + Line("reef relayout", reef));
+        int shown = HorizonEdge.RingsShownForDeveloperTests;
+        foreach (var w in MeasureFrames(RebuildFrames, reef, () => HorizonBridge.RequestRefreshForDeveloperTests(map))) yield return w;
+        ctx.Setup($"Developer asked Endless Horizon to rebuild Spearfishing's edge; ring shown in the window {HorizonEdge.RingsShownForDeveloperTests > shown}; " + Line("edge rebuild", reef));
 
-        // Ticket 04's swell field rebuild in one frame: soft surf off, then on.
+        // Ticket 04's swell field rebuild in one frame: soft surf off, then on (which also rebuilds the edge).
         var swell = new FrameSpan();
         try
         {
+            shown = HorizonEdge.RingsShownForDeveloperTests;
             SoftSurf.SetForSession(false);
-            for (int i = 0; i < 600 && HorizonEdge.PendingForDeveloperTests(map) > 0; i++) yield return Wait.Frames(1);
+            for (int i = 0; i < 1500 && (HorizonEdge.RingsShownForDeveloperTests <= shown || HorizonBatch.EdgeBusy(map)); i++) yield return Wait.Frames(1);
             yield return Wait.Frames(10);
             ResetOneOffs();
-            foreach (var w in MeasureFrames(HitchFrames, swell, () => SoftSurf.SetForSession(true))) yield return w;
+            shown = HorizonEdge.RingsShownForDeveloperTests;
+            foreach (var w in MeasureFrames(RebuildFrames, swell, () => SoftSurf.SetForSession(true))) yield return w;
         }
         finally
         {
             // Back to the saved setting (on in this set).
             SoftSurf.SetForSession(null);
         }
-        ctx.Setup($"Developer turned soft surf off, then on again (applied {SoftSurf.Applied}); {HorizonEdge.PendingForDeveloperTests(map)} still queued after; " + Line("soft surf on", swell));
+        ctx.Setup($"Developer turned soft surf off, then on again (applied {SoftSurf.Applied}); ring shown in the window {HorizonEdge.RingsShownForDeveloperTests > shown}; " + Line("soft surf on", swell));
     }
+
+    // Frames for a rebuild of the edge: Endless Horizon's half-second debounce and its build over the frames after.
+    private const int RebuildFrames = 360;
 
     private sealed class Window
     {
@@ -405,12 +422,12 @@ public class PerformanceBatch : Batch
         yield return Wait.Frames(10);
         if (HorizonBridge.On)
         {
-            // Endless Horizon makes its state on its first draw of the map, the edge's first builds drain over frames, and soft surf
-            // applies once Waves' materials are set up.
+            // Endless Horizon builds its first ring over the frames after its first draw of the map, and soft surf applies once
+            // Waves' materials are set up.
             int waited = 0;
-            for (; waited < 1200 && (!HorizonBridge.EdgeActive(map) || HorizonEdge.PendingForDeveloperTests(map) > 0 || SpearfishingMod.Settings.softSurf != SoftSurf.Applied); waited++) yield return Wait.Frames(1);
+            for (; waited < 1200 && (HorizonEdge.RingOnScreen(map) == null || HorizonBatch.EdgeBusy(map) || SpearfishingMod.Settings.softSurf != SoftSurf.Applied); waited++) yield return Wait.Frames(1);
             ctx.Setup($"Horizon edge active {HorizonBridge.EdgeActive(map)} after {waited} frames: ring {HorizonBridge.RingWidth(map)}, " +
-                      $"{HorizonEdge.StripsForDeveloperTests(map)?.Count ?? 0} strips, {HorizonEdge.PendingForDeveloperTests(map)} builds queued");
+                      $"{HorizonBatch.EdgeLayers(map).Count} edge layers built, Endless Horizon still busy {HorizonBatch.EdgeBusy(map)}");
         }
 
         ctx.Setup($"Soft surf applied {SoftSurf.Applied}");

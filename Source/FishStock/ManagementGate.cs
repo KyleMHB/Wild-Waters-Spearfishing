@@ -14,8 +14,8 @@ public static class ManagementGate
 {
     private static readonly List<Action<Map>> offActions = new()
     {
-        // Ticket 03: restoration designations are removed. Restored floor stays and its spreading pauses (MapComponent_FishStock).
-        HabitatRestoration.RemoveDesignations,
+        // Tickets 03 and 08: the reef nursery is cleared. Restored floor stays and its spreading pauses (MapComponent_FishStock).
+        HabitatRestoration.ClearNursery,
         // Ticket 04: blueprints and frames of management-only buildings (the hatchery) are cancelled with vanilla refunds. A
         // built hatchery stays and stands idle, and its architect entry hides (ManagementOnly).
         ManagementOnly.CancelBlueprintsAndFrames,

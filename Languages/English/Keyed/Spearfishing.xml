@@ -22,15 +22,26 @@
   <Spearfishing_RaiseFishDownLimit>Raise fish-down limit</Spearfishing_RaiseFishDownLimit>
   <Spearfishing_RaiseFishDownLimitDesc>Stop divers sooner to leave more fish in this zone's water. Now {0}.\n\nFish regrow fastest when the water is about half full.</Spearfishing_RaiseFishDownLimitDesc>
   <Spearfishing_ZoneTooFarToDive>Spearfishing zone too far from shore to dive safely</Spearfishing_ZoneTooFarToDive>
-  <Spearfishing_DesignatorRestoreSeaFloor>restore sea floor</Spearfishing_DesignatorRestoreSeaFloor>
-  <Spearfishing_DesignatorRestoreSeaFloorDesc>Mark bare sea floor for divers to restore. A colonist on Spearfishing work moves cuttings onto a marked cell from reef or kelp beside it, using Plants, and the cell becomes the same kind of floor. Marked cells further out wait until restoration reaches them. Restored floor spreads on its own to one marked cell beside it about every 15 days. The more reef and kelp a water has, the faster its fish regrow.</Spearfishing_DesignatorRestoreSeaFloorDesc>
+  <Spearfishing_DesignatorReefNurseryExpand>expand reef nursery</Spearfishing_DesignatorReefNurseryExpand>
+  <Spearfishing_DesignatorReefNurseryExpandDesc>Paint bare sea floor into the reef nursery. A reef starter placed inside it grows into reef or kelp, and the nursery then places artificial reef blueprints on painted cells beside that new floor, ring by ring. Reef and kelp outside the nursery never spread into it.</Spearfishing_DesignatorReefNurseryExpandDesc>
+  <Spearfishing_DesignatorReefNurseryClear>clear reef nursery</Spearfishing_DesignatorReefNurseryClear>
+  <Spearfishing_DesignatorReefNurseryClearDesc>Take cells out of the reef nursery. Blueprints the nursery placed there are cancelled. Frames already under construction, starters and floor that has already become reef or kelp stay.</Spearfishing_DesignatorReefNurseryClearDesc>
+  <Spearfishing_ReefNurseryReadout>Reef nursery: {0} grown, {1} waiting</Spearfishing_ReefNurseryReadout>
   <Spearfishing_RestoreRefused_NotSea>Only sea floor can be restored, not land, lakes or rivers.</Spearfishing_RestoreRefused_NotSea>
   <Spearfishing_RestoreRefused_NotBare>This sea floor is already reef or kelp.</Spearfishing_RestoreRefused_NotBare>
   <Spearfishing_RestoreRefused_Recovering>This floor is already growing back after the urchins were culled.</Spearfishing_RestoreRefused_Recovering>
   <Spearfishing_SettingDiveVisuals>Dive visuals</Spearfishing_SettingDiveVisuals>
   <Spearfishing_SettingDiveVisualsDesc>Divers disappear under the water while they dive, fish shadows circle them, and a speared fish shows a small burst. Floating swimmers are drawn face down, and dives make their own sounds. Turn this off to keep divers and snorkelers in view, draw floating pawns as Waves draws them, and play no dive sounds. Catches and sharks are the same either way.</Spearfishing_SettingDiveVisualsDesc>
+  <Spearfishing_SettingSoftSurf>Soft surf</Spearfishing_SettingSoftSurf>
+  <Spearfishing_SettingSoftSurfDesc>Replaces Waves' sea surf with a softer look: a see-through veil that the reef, kelp, fish and divers show through, foam just behind each breaking wave, and rollers that slow and bunch up as they reach the beach. Lakes and rivers keep their own look. Turn it off to see Waves' surf exactly as Waves draws it.</Spearfishing_SettingSoftSurfDesc>
+  <Spearfishing_SettingSoftSurfSwell>Swell</Spearfishing_SettingSoftSurfSwell>
+  <Spearfishing_SettingSoftSurfSwellDesc>Adds gentle swell rolling across the open sea, which becomes Waves' rollers as it reaches the shore.</Spearfishing_SettingSoftSurfSwellDesc>
+  <Spearfishing_SettingSoftSurfUnavailable>Unavailable: this version of Waves lacks something soft surf needs, so Waves' own surf is shown.</Spearfishing_SettingSoftSurfUnavailable>
+  <Spearfishing_SettingSoftSurfUntested>Untested with Waves {0}, so Waves' own surf is shown. Tick to try it anyway.</Spearfishing_SettingSoftSurfUntested>
+  <Spearfishing_SoftSurfTripped>Soft surf ran into a problem and has been turned off for this session, so Waves' own surf is back. The setting stays on and soft surf will try again the next time you start the game.</Spearfishing_SoftSurfTripped>
+  <Spearfishing_SettingSoftSurfUntestedDesc>Soft surf hasn't been tested with Waves {0}, so it stays off until you tick it here. Ticking it turns it on for Waves {0} only: after the next Waves update it switches off again until you tick it again.</Spearfishing_SettingSoftSurfUntestedDesc>
   <Spearfishing_SettingFishStockManagement>Fish stock management</Spearfishing_SettingFishStockManagement>
-  <Spearfishing_SettingFishStockManagementDesc>Fish regrow fastest when the water is about half full and slowly when it is nearly empty, and each spearfishing zone shows how many fish its water regrows a day. Each zone has a fish-down limit, half by default, and its divers stop when the water falls below it. Turn this off for the simple version: the water regrows the same number of fish each day until full, and divers stop when it falls below a quarter. Turning it off also removes the artificial reef, the hatchery and sea floor restoration, and cancels any that are unfinished, refunding their materials. Built reefs and hatcheries stop until you turn it back on, and floor that has already become reef stays. Turning it off also stops urchin and invasive predator events and ends any under way. Switching keeps every body of water's fish.</Spearfishing_SettingFishStockManagementDesc>
+  <Spearfishing_SettingFishStockManagementDesc>Fish regrow fastest when the water is about half full and slowly when it is nearly empty, and each spearfishing zone shows how many fish its water regrows a day. Each zone has a fish-down limit, half by default, and its divers stop when the water falls below it. Turn this off for the simple version: the water regrows the same number of fish each day until full, and divers stop when it falls below a quarter. Turning it off also removes the reef starter, the artificial reef and the hatchery, cancels any that are unfinished and refunds their materials, and clears the reef nursery. Built reefs and hatcheries stop until you turn it back on, and floor that has already become reef stays. Turning it off also stops urchin and invasive predator events and ends any under way. Switching keeps every body of water's fish.</Spearfishing_SettingFishStockManagementDesc>
   <Spearfishing_SettingUrchinEvents>Urchin events</Spearfishing_SettingUrchinEvents>
   <Spearfishing_SettingUrchinEventsDesc>Now and then urchins graze a patch of reef and kelp in the sea down to bare rock. The bare patch speeds regrowth no more and spreads until divers cull it. Turning this off ends any urchin outbreak at once. Needs fish stock management.</Spearfishing_SettingUrchinEventsDesc>
   <Spearfishing_SettingInvasivePredatorEvents>Invasive predator events</Spearfishing_SettingInvasivePredatorEvents>
@@ -45,6 +56,18 @@
   <Spearfishing_UrchinsCulled>Your divers have culled the last of the urchins in the sea. The culled reef and kelp will grow back over the next few days.</Spearfishing_UrchinsCulled>
   <Spearfishing_SettingSharkChance>Shark chance per trip: {0}</Spearfishing_SettingSharkChance>
   <Spearfishing_SettingSharkChanceDesc>The chance that a shark finds a spearfishing diver in deep ocean, rolled once per trip. It bites once, injuring the diver and taking their catch, and the diver heads home; a diver holding a speargun may drive it off first, with better Shooting giving better odds. Never in shallow ocean, lakes or rivers, and never while snorkeling. Set to 0 for no sharks.</Spearfishing_SettingSharkChanceDesc>
+  <Spearfishing_SettingShowReefNursery>Show reef nursery</Spearfishing_SettingShowReefNursery>
+  <Spearfishing_SettingShowReefNurseryDesc>Shows the reef nursery on the map at all times. Untick to see it only while a reef nursery tool is selected. The reef nursery button among the map's overlay toggles, bottom right, switches this too.</Spearfishing_SettingShowReefNurseryDesc>
+  <Spearfishing_ShowReefNurseryToggle>Show the reef nursery. Bright cells are still bare; faint ones have grown.</Spearfishing_ShowReefNurseryToggle>
+  <Spearfishing_SettingReefNurseryOpacity>Reef nursery opacity: {0}</Spearfishing_SettingReefNurseryOpacity>
+  <Spearfishing_SettingReefNurseryOpacityDesc>How strongly the reef nursery tints the water. Grown cells always show fainter than bare ones.</Spearfishing_SettingReefNurseryOpacityDesc>
+  <Spearfishing_SettingZoneOpacity>Spearfishing zone opacity: {0}</Spearfishing_SettingZoneOpacity>
+  <Spearfishing_SettingZoneOpacityDesc>How strongly spearfishing zones tint the water. Each zone keeps its own colour.</Spearfishing_SettingZoneOpacityDesc>
+  <Spearfishing_SettingNurseryHeading>Reef nursery</Spearfishing_SettingNurseryHeading>
+  <Spearfishing_SettingStarterSteel>Reef starter steel ({0} to {1}, default {2})</Spearfishing_SettingStarterSteel>
+  <Spearfishing_SettingStarterDays>Reef starter growth days ({0} to {1}, default {2})</Spearfishing_SettingStarterDays>
+  <Spearfishing_SettingFrameSteel>Artificial reef steel ({0} to {1}, default {2})</Spearfishing_SettingFrameSteel>
+  <Spearfishing_SettingFrameDays>Artificial reef growth days ({0} to {1}, default {2})</Spearfishing_SettingFrameDays>
   <Spearfishing_SharkBite>A shark bit {PAWN_labelShort} in deep water and took {PAWN_possessive} catch. {PAWN_labelShort} is heading home.</Spearfishing_SharkBite>
   <Spearfishing_SharkDrivenOff>{PAWN_labelShort} drove off a shark with {PAWN_possessive} speargun and kept the catch.</Spearfishing_SharkDrivenOff>
   <Spearfishing_HatcheryChooseWater>Choose water</Spearfishing_HatcheryChooseWater>
@@ -64,7 +87,15 @@
   <Spearfishing_NeedsFishStockManagement>Needs fish stock management, which is off in the mod settings.</Spearfishing_NeedsFishStockManagement>
   <Spearfishing_FloatingHome>{PAWN_labelShort} is exhausted, but {PAWN_possessive} buoy keeps {PAWN_objective} afloat for a slow swim home.</Spearfishing_FloatingHome>
   <Spearfishing_ArtificialReefRefused_NotSea>Artificial reefs go only on sea floor, not on land, lakes or rivers.</Spearfishing_ArtificialReefRefused_NotSea>
+  <Spearfishing_ReefStarterRefused_NotNursery>A reef starter goes only inside the reef nursery.</Spearfishing_ReefStarterRefused_NotNursery>
   <Spearfishing_ArtificialReefRefused_NotBare>This sea floor is already reef or kelp.</Spearfishing_ArtificialReefRefused_NotBare>
-  <Spearfishing_ArtificialReefGrowing>Becoming reef: {0} ({1} days left)</Spearfishing_ArtificialReefGrowing>
-  <Spearfishing_ArtificialReefPaused>Becoming reef: paused while fish stock management is off</Spearfishing_ArtificialReefPaused>
+  <Spearfishing_BuildingReefFrame>building a reef frame</Spearfishing_BuildingReefFrame>
+  <Spearfishing_ArtificialReefGrowing>Growing into {0}: {1} ({2} days left)</Spearfishing_ArtificialReefGrowing>
+  <Spearfishing_ArtificialReefPaused>Growing into {0}: paused while fish stock management is off</Spearfishing_ArtificialReefPaused>
+  <Spearfishing_FrameKindReef>reef</Spearfishing_FrameKindReef>
+  <Spearfishing_FrameKindKelpBrown>brown kelp</Spearfishing_FrameKindKelpBrown>
+  <Spearfishing_FrameKindKelpOlive>olive kelp</Spearfishing_FrameKindKelpOlive>
+  <Spearfishing_FrameGrowsInto>Growing into {0}</Spearfishing_FrameGrowsInto>
+  <Spearfishing_FrameSwitchTo>Grow {0}</Spearfishing_FrameSwitchTo>
+  <Spearfishing_FrameSwitchToDesc>Change what this starter grows into. Every selected starter changes together. Kelp takes this map's colour. A built starter can't be switched.</Spearfishing_FrameSwitchToDesc>
 </LanguageData>

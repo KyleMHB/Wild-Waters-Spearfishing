@@ -66,6 +66,7 @@ public static class SharkEncounter
     public static void DriveOff(Pawn pawn)
     {
         DrivenOff++;
+        EventSounds.Shark(pawn);
         Messages.Message("Spearfishing_SharkDrivenOff".Translate(pawn.Named("PAWN")), pawn, MessageTypeDefOf.PositiveEvent);
     }
 
@@ -73,6 +74,7 @@ public static class SharkEncounter
     public static void Bite(Pawn pawn)
     {
         Bites++;
+        EventSounds.Shark(pawn);
         Messages.Message("Spearfishing_SharkBite".Translate(pawn.Named("PAWN")), pawn, MessageTypeDefOf.NegativeHealthEvent);
         BodyPartRecord part = pawn.health.hediffSet.GetRandomNotMissingPart(DamageDefOf.Bite, BodyPartHeight.Undefined, BodyPartDepth.Outside);
         pawn.TakeDamage(new DamageInfo(DamageDefOf.Bite, DiveRules.SharkBiteDamage, 0f, -1f, null, part));

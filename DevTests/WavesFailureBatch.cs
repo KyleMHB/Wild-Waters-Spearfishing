@@ -15,8 +15,9 @@ namespace Spearfishing.DevTests;
 // feature needs, the game loads with no errors, exactly one warning names that feature, only that feature turns off and falls
 // back as its ticket says, and the rest of the mod keeps working. If the sea check or the swimming setting is the missing
 // piece, spearfishing work turns off politely rather than throwing. If Waves' public API itself is missing (a Waves older than
-// 1.3.0), one warning names Waves 1.3.0, every API-backed feature turns off without a warning of its own, and spearfishing
-// work turns off politely.
+// 1.3.3), one warning names Waves 1.3.3, every API-backed feature turns off without a warning of its own, and spearfishing
+// work turns off politely. On a Living Waters older than 1.4.2 only the art over its veil (and the lake art over its surface,
+// which builds on it) turns off, with one warning naming 1.4.2.
 //
 // Mechanical setup: Waves is not changed. Each batch runs under its own mod set, whose settings file lists the features to
 // treat as missing (SpearfishingSettings.simulateMissingWavesFeatures); BridgeFeature.Resolve then skips their lookups at
@@ -631,20 +632,52 @@ public class WavesNoSurfBatch : WavesFailureBatch
     }
 }
 
-// Waves' public API is missing, as on a Waves older than 1.3.0: the one warning says Spearfishing needs Waves 1.3.0, every
-// API-backed feature is off without a warning of its own, the features on Waves internals stay on, no zone can be
-// painted and spearfishing work turns off politely.
+// Living Waters is older than 1.4.2 (its API version 1, without OverVeilQueue; ADR 0020): only the art over its veil turns off,
+// with one warning naming Living Waters 1.4.2, and the lake art over its surface, which builds on it, turns off without a
+// warning of its own. The dive art on lakes and rivers falls back to Living Waters' UnderwaterQueue, under the veil. Runs with
+// Living Waters loaded (the waves-old-living-waters set).
+public class WavesOldLivingWatersBatch : WavesFailureBatch
+{
+    private static readonly string[] Off = { "art drawn over Living Waters' veil", "art drawn over Living Waters' lake surface" };
+
+    public override string Id => "spearfishing-waves-old-living-waters";
+    protected override string[] Simulated => new[] { "art drawn over Living Waters' veil" };
+    protected override string ModSet => "waves-old-living-waters";
+    protected override string LoadCase => "spearfishing.old-living-waters-load";
+    protected override bool ExpectedOff(string feature) => Off.Contains(feature);
+    protected override string WarningMustName => "Living Waters 1.4.2";
+    public override int SegmentCount => 1;
+    public override IReadOnlyList<PlannedCase> Plan { get; } = new[]
+    {
+        new PlannedCase("spearfishing.old-living-waters-load", Levels.Mechanical),
+        new PlannedCase("spearfishing.old-living-waters-art-under-veil", Levels.Mechanical),
+    };
+
+    public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
+    {
+        if (!Loaded(ctx)) yield break;
+        yield return Wait.Frames(30);
+        int? underwater = WavesBridge.FreshwaterUnderwaterRenderQueue, river = WavesBridge.ArtQueue(true, false), lake = WavesBridge.ArtQueue(true, true);
+        ctx.Begin("spearfishing.old-living-waters-art-under-veil")
+            .Expect("riverArtQueue", "= Living Waters' UnderwaterQueue").Expect("lakeArtQueue", "= Living Waters' UnderwaterQueue")
+            .Observe("livingWatersUnderwaterQueue", underwater?.ToString() ?? "none").Observe("riverArtQueue", river?.ToString() ?? "none")
+            .Observe("lakeArtQueue", lake?.ToString() ?? "none").Observe("seaArtQueue", WavesBridge.SeaArtRenderQueue?.ToString() ?? "none")
+            .Check(underwater != null && river == underwater && lake == underwater,
+                "with Living Waters' over-veil queue missing, the dive art on lakes and rivers did not fall back to its UnderwaterQueue");
+    }
+}
+
+// Waves' public API is missing, as on a Waves older than 1.3.3 (API version 2, ADR 0020): the one warning says Spearfishing
+// needs Waves 1.3.3, every other feature is off without a warning of its own (soft surf too, which needs the API's queues over
+// the veil), no zone can be painted and spearfishing work turns off politely.
 public class WavesNoApiBatch : WavesFailureBatch
 {
-    // The bridge features that don't go through Waves' API.
-    private static readonly string[] Internal = { "art drawn over Waves' shore veil", "swimmer look", "soft surf" };
-
     public override string Id => "spearfishing-waves-no-api";
     protected override string[] Simulated => new[] { "Waves API" };
     protected override string ModSet => "waves-no-api";
     protected override string LoadCase => "spearfishing.no-api-load";
-    protected override bool ExpectedOff(string feature) => !Internal.Contains(feature);
-    protected override string WarningMustName => "Waves 1.3.0";
+    protected override bool ExpectedOff(string feature) => true;
+    protected override string WarningMustName => "Waves 1.3.3";
     public override int SegmentCount => 1;
     public override IReadOnlyList<PlannedCase> Plan { get; } = new[]
     {

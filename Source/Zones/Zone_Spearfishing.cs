@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -29,7 +31,37 @@ public class Zone_Spearfishing : Zone
 
     public override bool IsMultiselectable => true;
 
-    protected override Color NextZoneColor => ZoneColorUtility.NextFishingZoneColor();
+    protected override Color NextZoneColor => SpearfishingZoneColors.Next();
+
+    // The zone's colour with the "spearfishing zone opacity" setting's alpha in place of its own (ticket 09). The saved colour
+    // is untouched, so removing the setting brings back each zone's own alpha.
+    protected override Material CreateMaterial()
+    {
+        Material material = SolidColorMaterials.SimpleSolidColorMaterial(new Color(color.r, color.g, color.b, SpearfishingMod.Settings.spearfishingZoneOpacity));
+        // Vanilla Zone.CreateMaterial's queue (RimWorld 1.7.5014).
+        material.renderQueue = 3600;
+        return material;
+    }
+
+    // Zone.Material caches its material in a private field and has no way to drop it.
+    private static readonly AccessTools.FieldRef<Zone, Material> CachedMaterial = AccessTools.FieldRefAccess<Zone, Material>("materialInt");
+
+    // Applies a new zone opacity in a running game: every spearfishing zone drops its material and its cells' zone layer is
+    // rebuilt with the new one.
+    public static void SetOpacity(float value)
+    {
+        value = Mathf.Clamp(value, SpearfishingSettings.MinOverlayOpacity, SpearfishingSettings.MaxOverlayOpacity);
+        if (value == SpearfishingMod.Settings.spearfishingZoneOpacity) return;
+        SpearfishingMod.Settings.spearfishingZoneOpacity = value;
+        if (Current.ProgramState != ProgramState.Playing) return;
+        foreach (Map map in Find.Maps)
+            foreach (Zone zone in map.zoneManager.AllZones)
+            {
+                if (zone is not Zone_Spearfishing) continue;
+                CachedMaterial(zone) = null;
+                foreach (IntVec3 cell in zone.Cells) map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Zone);
+            }
+    }
 
     public float FishStock => Stock.Stock;
 

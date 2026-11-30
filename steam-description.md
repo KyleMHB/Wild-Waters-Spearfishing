@@ -4,7 +4,20 @@ Your colonists swim out with spears, bring fish home from the sea, lakes and riv
 
 RimWorld: Waves fills the water with fish you can watch but never catch. Spearfishing lets you paint a zone on the sea, a deep lake or a deep river and send divers to fish it. Each body of water has one fish stock that all its zones share, so how hard you fish matters.
 
-[b]Mod version:[/b] 0.1.0
+[h2]Light on performance[/h2]
+[list]
+[*]Measured in game on a 300x300 coast with six divers out, the mod adds about 0.01 ms to each game tick and 0.04 ms to each frame. A tick or frame at normal speed has 16.7 ms.
+[*]The fish stock regrows once an in-game hour, never every tick, and the dive visuals do no work while nobody is diving.
+[/list]
+
+[h2]Balanced, not free food[/h2]
+[list]
+[*]A full sea regrows about 60 fish a day, enough for about seven colonists. Bigger zones never add fish.
+[*]A Melee 10 diver with a starting spear lands about 15 fish in 8 hours of trips, and about 45 with the best gear. Feeding a colony from the sea takes about four divers with starting gear, or one or two with the best.
+[*]Harder difficulties lower the catch chance, as they lower Odyssey's fishing yield.
+[/list]
+
+[b]Mod version:[/b] 0.2.0
 [b]Game versions:[/b] 1.6 and 1.7
 
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-features.png[/img]
@@ -60,6 +73,14 @@ Spears and spearguns are real weapons. Fins add swim speed, masks dive success, 
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-spacer.png[/img]
 Each item's description names the research it needs.
 
+[h2]Diving genes[/h2]
+With Biotech, three genes in a new Diving category make a better diver. Find them in genepacks and add them to your own xenotypes.
+[list]
+[*][b]Nictitating membrane.[/b] +20% dive success, like a glass mask. It doesn't add to a mask, so a better mask helps only by its extra.
+[*][b]Gills.[/b] 40% less rest at the surface between dives, like a rebreather, and it stacks with breathing gear.
+[*][b]Enlarged spleen.[/b] Dives and freedives last 50% longer, and divers still come up in time to swim home.
+[/list]
+
 [h2]Sharks and snorkeling[/h2]
 [list]
 [*]Over deep ocean, a shark may take a diver's catch, 1% a trip by default. A diver with a speargun may drive it off. It is a shadow, never an animal.
@@ -71,18 +92,21 @@ Each item's description names the research it needs.
 [*][b]Dive visuals[/b], [b]Fish stock management[/b], [b]Urchin events[/b] and [b]Invasive predator events[/b] are on by default.
 [*]With management off, water regrows a flat amount each day, divers stop at a quarter, and recovery and threats are gone. Turning it off removes recovery buildings and marks and refunds them. Floor that became reef stays.
 [*][b]Shark chance per trip[/b] runs from 0 to 20%.
+[*][b]Soft surf[/b] is on by default. It swaps Waves' sea surf for a softer, see-through surf that shows the reef, kelp, fish and divers underneath. Its [b]Swell[/b] option, off by default, adds gentle swell across the open sea. Soft surf needs Waves 1.5.0 or later. On a Waves version it hasn't been tested with, or if it hits a problem, it turns itself off and Waves' own surf comes back.
 [/list]
 
 [h2]Requirements[/h2]
 [list]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831078430]RimWorld: Waves[/url] 1.3.0 or later
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831078430]RimWorld: Waves[/url] 1.3.3 or later
 [/list]
 Optional, all supported:
 [list]
+[*][b]Biotech.[/b] Adds the diving genes.
 [*][b]Odyssey.[/b] Catches are Odyssey's fish, and spearfishing and line fishing share the stock both ways.
 [*][b]Living Waters.[/b] Divers and shoals draw under its lake and river water.
 [*][b]Dubs Bad Hygiene.[/b] Time in the water raises hygiene.
+[*][b]Endless Horizon.[/b] Reef and kelp carry on past the map edge, and so does soft surf while it's on. Needs Endless Horizon 1.0.0.4 or later. On older versions they stop at the map edge as before.
 [/list]
 
 [h2]Compatibility and saves[/h2]
@@ -94,19 +118,8 @@ Optional, all supported:
 [h2]License[/h2]
 Released under the GNU General Public License v3.0. Commercial use is allowed. Modified versions you distribute must stay under GPLv3 with source.
 
-[h2]AI?[/h2]
-
-Do I use AI to build my mods? [b]Yes.[/b]
-Am I obsessive about how I use it and the quality of the results? [b]Also yes.[/b]
-
-I understand the scepticism.
-I've seen the flood of AI-generated mods that look like someone typed a prompt, uploaded whatever came out, and called it done.
-
-That bothers me too.
-
-My workflow involves a lot of iteration, review, and testing. The same care I'd put into building everything by hand. I've spent hundreds of hours building mods. Using AI doesn't lower the standard I expect from my work.
-
 [h2]Links[/h2]
+[url=https://discord.gg/jSdyTbSYWQ][img]https://img.shields.io/badge/Join_the_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white[/img][/url]
 Support me on Ko-fi.
 
 [url=https://ko-fi.com/I7L525WMJ6][img]https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?style=for-the-badge&logo=kofi&logoColor=white[/img][/url]

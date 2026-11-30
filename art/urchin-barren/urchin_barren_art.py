@@ -71,14 +71,14 @@ def load(name):
     return np.asarray(Image.open(name).convert("RGBA"), dtype=float) / 255
 
 
-def place_urchins(seed, per_cell, clump_seed, clump):
+def place_urchins(seed, per_cell, clump_seed, clump, radius=URCHIN_R):
     """Urchin centres: a dart throw with a wrapped minimum spacing, thinned by a tiling density field so they gather in
     groups as grazing fronts do. clump 0 is even; 1 leaves the sparse parts nearly empty."""
     rng = np.random.default_rng(seed)
     density = smoothstep(-1.2, 1.2, periodic_noise(clump_seed, 2, 6))
     keep = (1 - clump) + clump * density
     target = int(per_cell * (N / CELL) ** 2)
-    spacing = 2 * URCHIN_R + 2.0
+    spacing = 2 * radius + 2.0
     points = []
     tries = 0
     while len(points) < target and tries < target * 60:
@@ -92,11 +92,11 @@ def place_urchins(seed, per_cell, clump_seed, clump):
             if (np.hypot(d[:, 0], d[:, 1]) < spacing).any():
                 continue
         points.append(p)
-    radii = URCHIN_R * (0.8 + 0.4 * rng.random(len(points)))
+    radii = radius * (0.8 + 0.4 * rng.random(len(points)))
     return np.array(points), radii
 
 
-def urchin_layer(points, radii):
+def urchin_layer(points, radii, body_rgb=URCHIN_BODY, spines_rgb=URCHIN_SPINES, shine_rgb=URCHIN_SHINE, halo_px=1.8):
     """RGB and alpha of the urchins alone: antialiased discs with a spine halo and a highlight, drawn wrapped."""
     rgb = np.zeros((N, N, 3))
     alpha = np.zeros((N, N))
@@ -113,10 +113,10 @@ def urchin_layer(points, radii):
                 sx, sy = x[y0:y1, x0:x1], y[y0:y1, x0:x1]
                 d = np.hypot(sx - px, sy - py)
                 body = np.clip(r + 0.5 - d, 0, 1)
-                halo = np.clip(r + 1.8 - d, 0, 1) * 0.55 * (1 - body)
+                halo = np.clip(r + halo_px - d, 0, 1) * 0.55 * (1 - body)
                 shine = np.clip(r * 0.45 + 0.5 - np.hypot(sx - (px - r * 0.35), sy - (py - r * 0.35)), 0, 1) * body
-                colour = (URCHIN_BODY * (1 - shine[..., None]) + URCHIN_SHINE * shine[..., None]) * body[..., None] \
-                    + URCHIN_SPINES * halo[..., None]
+                colour = (body_rgb * (1 - shine[..., None]) + shine_rgb * shine[..., None]) * body[..., None] \
+                    + spines_rgb * halo[..., None]
                 a = body * URCHIN_ALPHA + halo
                 old = alpha[y0:y1, x0:x1]
                 new = a + old * (1 - a)  # urchins never overlap by spacing; this only joins halos
@@ -132,11 +132,11 @@ def stack(under_rgb, under_a, over_rgb, over_a):
     return rgb, a
 
 
-def wash(seed, strength):
+def wash(seed, strength, colour=WASH, mottle=0.15, shade=0.05):
     """A faint pale grazed floor over the whole tile, mottled so it is not a flat sheet."""
     m = periodic_noise(seed, 6, 30)
-    a = strength * (0.85 + 0.15 * np.tanh(m))
-    rgb = WASH[None, None, :] * (0.95 + 0.05 * np.tanh(m))[..., None]
+    a = strength * ((1 - mottle) + mottle * np.tanh(m))
+    rgb = colour[None, None, :] * ((1 - shade) + shade * np.tanh(m))[..., None]
     return rgb, a
 
 
@@ -200,6 +200,69 @@ CANDIDATES = {
 LABELS = {"A-coralline-rock": "A  coralline rock", "B-drained-floor": "B  drained floor",
           "C-urchins-over-floor": "C  urchins over the floor"}
 DRAWN_OVER = {"C-urchins-over-floor"}  # drawn on top of the reef or kelp layer, which keeps drawing the cell
+
+
+# --- Ticket 43: higher-contrast candidates ----------------------------------------------------------------------------
+# The game check (APPROVAL.md, "Seen in the game") found B at L 75-84 over deep water at L 66 and healthy cover at L 56-63:
+# a paler tint of the water's own blue, so a barren read as faded kelp, and its 3 px purple urchins nearly matched the dark
+# water at normal zoom. These keep B's structure (three textures, one per kept floor; the layer replaces the reef or kelp on
+# barren cells, so no code changes) and aim for a surface the eye reads as different: much lighter, warmer, and with bigger,
+# blacker urchins. Same tile, cell size and seamless wrapping as A-C.
+
+BLACK_BODY = np.array([0.05, 0.03, 0.06])
+BLACK_SPINES = np.array([0.08, 0.05, 0.09])
+BLACK_SHINE = np.array([0.32, 0.24, 0.34])
+BLEACHED = np.array([0.90, 0.86, 0.76])  # pale sand-grey rock, sun-bleached
+CORAL_PINK = np.array([0.88, 0.62, 0.70])  # coralline crust, the pink of real barrens
+LIFTED = np.array([0.88, 0.87, 0.83])  # B's drained stone, lifted toward white
+
+
+def remnant(master_name, colour, thin, gain=3.0):
+    """What grew there, drained to `colour` and thinned: the master's shapes and lighting, no hue."""
+    src = load(ART / master_name)
+    lum = src[..., :3].mean(axis=2)
+    cover = src[..., 3]
+    light = (lum - lum[cover > 0.3].mean()) * gain
+    return colour[None, None, :] * (1 + light)[..., None], cover * thin
+
+
+def black_urchins(base_rgb, base_a, seed, per_cell, clump, radius):
+    points, radii = place_urchins(seed, per_cell, seed + 1, clump, radius)
+    u_rgb, u_a = urchin_layer(points, radii, BLACK_BODY, BLACK_SPINES, BLACK_SHINE, halo_px=2.4)
+    return to_image(*stack(base_rgb, base_a, u_rgb, u_a))
+
+
+def bleached(master_name, seed, thin):
+    """D: a strong pale sand-grey wash, the old cover only as faint relief in it, and large black urchins."""
+    w_rgb, w_a = wash(seed, 0.85, BLEACHED, mottle=0.22, shade=0.10)
+    rgb, a = stack(w_rgb, w_a, *remnant(master_name, BLEACHED * 0.62, thin))
+    return black_urchins(rgb, a, seed + 1, 8.0, 0.5, 4.2)
+
+
+def coralline_pink(master_name, seed, thin):
+    """E: a pink coralline crust wash, as real barrens show, the old cover as faint relief, and large black urchins."""
+    w_rgb, w_a = wash(seed, 0.85, CORAL_PINK, mottle=0.25, shade=0.12)
+    rgb, a = stack(w_rgb, w_a, *remnant(master_name, CORAL_PINK * 0.62, thin))
+    return black_urchins(rgb, a, seed + 1, 8.0, 0.5, 4.2)
+
+
+def lifted(master_name, seed, thin):
+    """F: B's drained cover, much paler and stronger, on a firmer wash, with bigger black urchins. Still shows what grew."""
+    w_rgb, w_a = wash(seed, 0.55, LIFTED * 0.95, mottle=0.20, shade=0.06)
+    rgb, a = stack(w_rgb, w_a, *remnant(master_name, LIFTED, thin))
+    return black_urchins(rgb, a, seed + 1, 7.0, 0.6, 3.8)
+
+
+REEF_M, BROWN_M, OLIVE_M = "reef/ReefOverlay_master512.png", "kelp/KelpOverlayBrown_master512.png", "kelp/KelpOverlayOlive_master512.png"
+CANDIDATES.update({
+    "D-bleached-floor": {"Reef": lambda: bleached(REEF_M, 101, 0.6), "KelpBrown": lambda: bleached(BROWN_M, 103, 0.4),
+                         "KelpOlive": lambda: bleached(OLIVE_M, 105, 0.45)},
+    "E-coralline-pink": {"Reef": lambda: coralline_pink(REEF_M, 111, 0.6), "KelpBrown": lambda: coralline_pink(BROWN_M, 113, 0.4),
+                         "KelpOlive": lambda: coralline_pink(OLIVE_M, 115, 0.45)},
+    "F-lifted-drained": {"Reef": lambda: lifted(REEF_M, 121, 1.4), "KelpBrown": lambda: lifted(BROWN_M, 123, 0.85),
+                         "KelpOlive": lambda: lifted(OLIVE_M, 125, 0.9)},
+})
+LABELS.update({"D-bleached-floor": "D  bleached floor", "E-coralline-pink": "E  coralline pink", "F-lifted-drained": "F  B lifted"})
 
 
 def file_name(key, floor):

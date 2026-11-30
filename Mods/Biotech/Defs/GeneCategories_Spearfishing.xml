@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Loaded only with Biotech (LoadFolders.xml). Vanilla's Movement is 470 and Mood 460, so 465 sorts straight after Movement. -->
+  <GeneCategoryDef>
+    <defName>Spearfishing_Diving</defName>
+    <label>diving</label>
+    <displayPriorityInXenotype>465</displayPriorityInXenotype>
+  </GeneCategoryDef>
+
+</Defs>

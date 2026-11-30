@@ -2,6 +2,7 @@
 <SettingsBlock>
 	<ModSettings Class="Spearfishing.SpearfishingSettings">
 		<diveVisuals>True</diveVisuals>
+		<softSurf>False</softSurf>
 		<simulateMissingWavesFeatures>
 			<li>Waves API</li>
 		</simulateMissingWavesFeatures>

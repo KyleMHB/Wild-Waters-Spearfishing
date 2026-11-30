@@ -10,8 +10,8 @@ using Verse;
 
 namespace Spearfishing.DevTests;
 
-// Expected behaviour: soft surf ticket 01, spec .scratch/soft-surf stories 1-11, 19 and 22. Soft surf is off by default and
-// then Waves' surf is exactly as it ships and soft surf's four layers build nothing. Ticked, Waves' veil, lace and rollers
+// Expected behaviour: soft surf ticket 01, spec .scratch/soft-surf stories 1-11, 19 and 22. Soft surf is on by default;
+// unticked, Waves' surf is exactly as it ships and soft surf's four layers build nothing. Ticked, Waves' veil, lace and rollers
 // take a blank texture and the four layers have meshes; unticked, Waves' materials get back the very textures they had and
 // the layers are empty again. Both take effect at once in a running game. The debug action's session override applies or
 // removes it without changing the saved setting. Ticket 02, stories 12-15: on an untested Waves version a saved "on" is not
@@ -39,7 +39,7 @@ public class SurfBatch : Batch
     public override int SegmentCount => 2;
     public override IReadOnlyList<PlannedCase> Plan { get; } = new[]
     {
-        new PlannedCase("spearfishing.surf-off-by-default", Levels.Mechanical),
+        new PlannedCase("spearfishing.surf-on-by-default", Levels.Mechanical),
         new PlannedCase("spearfishing.surf-on", Levels.PlayerWorkflow),
         new PlannedCase("spearfishing.surf-off-again", Levels.PlayerWorkflow),
         new PlannedCase("spearfishing.surf-session-override", Levels.Mechanical),
@@ -108,6 +108,12 @@ public class SurfBatch : Batch
         ctx.Setup($"Developer settled coastal tile {(int)tile} ({Find.WorldGrid[tile].PrimaryBiome.defName}), generated its {GeneratedSize}x{GeneratedSize} map, made it current and cleared its fog");
         var settings = SpearfishingMod.Settings;
         string optInAtStart = settings.softSurfOptInWavesVersion;
+        // The swell is its own setting, off by default; on here so every soft surf layer is checked. Both settings go back at
+        // the end of the loaded segment.
+        ctx.Remember("softSurfAtStart", settings.softSurf.ToString());
+        ctx.Remember("swellAtStart", settings.softSurfSwell.ToString());
+        SoftSurf.SetSwell(true);
+        ctx.Setup("Developer ticked Swell under Soft surf (SoftSurf.SetSwell, as the settings row does)");
         var replaced = new Replacement();
         try
         {
@@ -139,18 +145,22 @@ public class SurfBatch : Batch
 
     private IEnumerable<Wait> Cases(BatchContext ctx, Map map, Replacement replaced)
     {
+        // On by default: applied on the fresh map with no settings file. Unticked, Waves' surf is exactly as it ships.
+        bool setting = SpearfishingMod.Settings.softSurf, appliedByDefault = SoftSurf.Applied;
+        SoftSurf.Set(false);
+        ctx.Setup("Developer unticked Soft surf in the running game");
+        yield return Wait.Frames(5);
         var materials = Materials();
         var shipped = materials.Select(m => m.material?.mainTexture).ToList();
         var offBuilt = Built(map);
-        bool setting = SpearfishingMod.Settings.softSurf;
-        ctx.Begin("spearfishing.surf-off-by-default")
-            .Expect("setting", false).Expect("applied", false).Expect("featureAvailable", true).Expect("wavesTextures", "all shipped (none blank)")
-            .Expect("layerSections", "0 in every layer")
-            .Observe("setting", setting).Observe("applied", SoftSurf.Applied).Observe("featureAvailable", SoftSurf.Available)
-            .Observe("wavesTextures", Textures(materials)).Observe("layerSections", Describe(offBuilt))
-            .Check(!setting && !SoftSurf.Applied && SoftSurf.Available && materials.All(m => m.material != null) &&
+        ctx.Begin("spearfishing.surf-on-by-default")
+            .Expect("setting", true).Expect("appliedByDefault", true).Expect("featureAvailable", true)
+            .Expect("wavesTexturesWhenUnticked", "all shipped (none blank)").Expect("layerSectionsWhenUnticked", "0 in every layer")
+            .Observe("setting", setting).Observe("appliedByDefault", appliedByDefault).Observe("featureAvailable", SoftSurf.Available)
+            .Observe("wavesTexturesWhenUnticked", Textures(materials)).Observe("layerSectionsWhenUnticked", Describe(offBuilt))
+            .Check(setting && appliedByDefault && SoftSurf.Available && materials.All(m => m.material != null) &&
                    shipped.All(t => t != null && !Blank(t)) && offBuilt.Values.All(n => n == 0),
-                "soft surf was on by default, a Waves surf material was missing or blank, or a soft surf layer built a mesh while off");
+                "soft surf was not on by default, or unticked, a Waves surf material was missing or blank, or a soft surf layer built a mesh");
 
         SoftSurf.Set(true);
         ctx.Setup("Developer ticked Soft surf (SoftSurf.Set, as the settings row does) in the running game");
@@ -205,11 +215,11 @@ public class SurfBatch : Batch
 
     // The version gate (ticket 02). A Waves version is simulated through the developer-only simulateWavesVersion setting,
     // which the gate reads in place of Waves' About.xml modVersion; each change is picked up by the next map frame update.
-    // 9.9.9 and 9.9.10 are outside any tested range; 1.3.1 is the tested one. Ends with the simulation cleared, soft surf
+    // 9.9.9 and 9.9.10 are outside any tested range; 1.3.3 is a tested one. Ends with the simulation cleared, soft surf
     // off and no opt-in.
     private static IEnumerable<Wait> Gate(BatchContext ctx, Map map, List<Texture> shipped)
     {
-        const string untested = "9.9.9", nextUntested = "9.9.10", tested = "1.3.1"; // not translated
+        const string untested = "9.9.9", nextUntested = "9.9.10", tested = "1.5.0"; // not translated
         var settings = SpearfishingMod.Settings;
         string untestedNote = "Spearfishing_SettingSoftSurfUntested".Translate(untested);
         bool AsShipped(List<(string name, Material material)> m) => m.Select((x, i) => x.material?.mainTexture == shipped[i]).All(r => r);
@@ -558,7 +568,8 @@ public class SurfBatch : Batch
             WavesBridge.ClearSoftSurfTripForDeveloperTests();
             SpearfishingMod.Settings.softSurfOptInWavesVersion = ctx.Recall("optInAtStart") ?? "";
             SoftSurf.SetForSession(null);
-            SoftSurf.Set(false);
+            SoftSurf.Set(ctx.Recall("softSurfAtStart") != bool.FalseString);
+            SoftSurf.SetSwell(ctx.Recall("swellAtStart") == bool.TrueString);
             TestTemperature?.SetValue(null, null);
             materialsBeforeLoad = null;
             if (map != null)
@@ -570,7 +581,7 @@ public class SurfBatch : Batch
                 settlement?.Destroy();
                 CameraJumper.TryHideWorld();
             }
-            ctx.Setup("Developer turned soft surf off, restored the opt-in, cleared Waves' test temperature and removed the loaded coastal map"); // not translated
+            ctx.Setup("Developer put Soft surf and Swell back as they were, restored the opt-in, cleared Waves' test temperature and removed the loaded coastal map"); // not translated
         }
     }
 

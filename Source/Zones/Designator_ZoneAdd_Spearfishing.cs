@@ -15,8 +15,7 @@ public class Designator_ZoneAdd_Spearfishing : Designator_ZoneAdd
         zoneTypeToPlace = typeof(Zone_Spearfishing);
         defaultLabel = "Spearfishing_ZoneLabel".Translate();
         defaultDesc = "Spearfishing_DesignatorZoneDesc".Translate();
-        // Placeholder until the mod has its own icon (no Waves or DLC art).
-        icon = ContentFinder<Texture2D>.Get("UI/Designators/ZoneCreate_Growing");
+        icon = ContentFinder<Texture2D>.Get("UI/Designators/Spearfishing_ZoneCreate");
     }
 
     // The reason the last refused cell gave, posted when a whole paint is refused.

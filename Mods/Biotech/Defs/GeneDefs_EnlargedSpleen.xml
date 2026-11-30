@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Loaded only with Biotech (diving genes ticket 05). Breath hold is a base-folder stat, so the gene is a plain offset. -->
+  <GeneDef>
+    <defName>Spearfishing_EnlargedSpleen</defName>
+    <label>enlarged spleen</label>
+    <description>Carriers of this gene have a large spleen that releases a store of oxygen-rich blood when they hold their breath under water. Their spearfishing dives and snorkeling freedives last 50% longer.</description>
+    <iconPath>UI/Icons/Genes/Spearfishing_EnlargedSpleen</iconPath>
+    <displayCategory>Spearfishing_Diving</displayCategory>
+    <displayOrderInCategory>300</displayOrderInCategory>
+    <biostatCpx>1</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <statOffsets>
+      <Spearfishing_BreathHold>0.5</Spearfishing_BreathHold>
+    </statOffsets>
+  </GeneDef>
+
+</Defs>

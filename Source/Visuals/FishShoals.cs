@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -19,6 +20,11 @@ namespace Spearfishing;
 //
 // Each outline ships at three edge blur levels (ticket 27, art/fish-shapes/APPROVAL.md): a fish's edge crossfades from
 // crisp over the shallowest water to soft over the deepest, like the dive shadow's (ticket 26).
+//
+// Invasive predators (ticket 42, art/predator-fish/APPROVAL.md): while the swimmer's body of water has a predator count, one
+// or two larger predator fish cruise among the shoals, drifting toward the nearest one. The count is read, never changed,
+// every RecheckSeconds, so the predators fade out within a few seconds of the outbreak ending. They roll from their own
+// System.Random, so the shoals' cosmetic sequence is the same with or without them.
 internal sealed class FishShoals
 {
     internal enum Shape
@@ -89,6 +95,18 @@ internal sealed class FishShoals
     // heading is making a wander turn.
     private const float OverCapMargin = 0.1f, TurnSampleAngle = 15f;
 
+    // Predators: at most MaxPredators at once, one per half of the maximum count, plus as many again fading out. Length in
+    // cells over the shallowest water, alpha over the shallowest and deepest water and tail sway as approved (candidate A);
+    // the alpha tops out above the fish's ShallowAlpha, so predators have their own material ladder.
+    internal const int MaxPredators = 2;
+    private const int PredatorSlots = MaxPredators * 2;
+    private const string PredatorTexPath = "Spearfishing/Dive/PredatorFish_";
+    private const float PredatorSize = 1.6f, PredatorShallowAlpha = 0.62f, PredatorDeepAlpha = 0.45f, PredatorSway = 0.07f;
+    // Cruising a little slower than a shoal and turning more slowly; within PredatorNear of a shoal it wanders instead of
+    // closing in. Spawned a little farther out than the shoals.
+    private const float PredatorSpeed = 0.5f, PredatorTurnSpeed = 60f, PredatorWanderTurn = 45f, PredatorNear = 2f, PredatorSwayHz = 1.1f;
+    private const float PredatorSpawnMin = 4f, PredatorSpawnMax = 7f;
+
     private static readonly Color Tint = new(0.03f, 0.08f, 0.10f);
     private static readonly float[] LookTurns = { 0f, 45f, -45f, 90f, -90f, 135f, -135f, 180f };
 
@@ -100,10 +118,18 @@ internal sealed class FishShoals
         Circle,
     }
 
+    private sealed class Predator
+    {
+        public bool Live, Leaving, Freshwater, Lake, Wet, LookWet;
+        public float Fade, X, Z, Heading, Target, WanderAt, SwayPhase, Yaw, Depth, Eased;
+        public IntVec3 Cell = IntVec3.Invalid, LookCell = IntVec3.Invalid;
+    }
+
     private sealed class Shoal
     {
         // Fresh: spawned this frame, so no step to measure yet. Freshwater: over a lake or river, drawn at that queue (ticket 34).
-        public bool Live, Leaving, Fresh, Freshwater;
+        // Lake: that fresh water is a lake, drawn at the lake queue (readability 02).
+        public bool Live, Leaving, Fresh, Freshwater, Lake;
         public Shape Shape;
         public int Count, Gone;
         public float Fade;
@@ -140,14 +166,21 @@ internal sealed class FishShoals
     // steps faster than the cap plus OverCapMargin, and the summed degrees between a fish's facing and its step.
     internal static int ScatterSteps, ScatterOverCap, TurnSteps, TurnOverCap;
     internal static float ScatterFaceError, TurnFaceError;
+    // Predator fish draws since the game started (ticket 42), counted apart from the shoal fish.
+    internal static int PredatorFishDrawn;
 
-    // [shape][blur level][alpha step]
-    private static Material[][][] materials, freshwaterMaterials;
-    private static Mesh[] swayMeshes;
+    // Per render queue (-1: the material's own; WavesBridge.ArtQueue gives the sea's, a river's and a lake's), the shoal
+    // fish's [shape][blur level][alpha step] and the predators' [blur level][alpha step]. Built on first use, so waters
+    // that share a queue share a set.
+    private static readonly Dictionary<int, Material[][][]> fishSets = new();
+    private static readonly Dictionary<int, Material[][]> predatorSets = new();
+    private static Mesh[] swayMeshes, predatorSwayMeshes;
 
-    private readonly System.Random rand;
+    private readonly System.Random rand, predatorRand;
     private readonly Shoal[] shoals = new Shoal[Slots];
-    private float time, nextSpawnAt;
+    private readonly Predator[] predators = new Predator[PredatorSlots];
+    private float time, nextSpawnAt, predatorCheckAt, predatorSpawnAt;
+    private int predatorsWanted, predatorBody = -1;
     private bool fishedOut;
     private int lastFrame = -100;
     private Vector3 lastPawn;
@@ -163,7 +196,9 @@ internal sealed class FishShoals
     {
         // From the pawn, not Rand: cosmetic code must not move the gameplay random stream (ADR 0002).
         rand = new System.Random(pawn.thingIDNumber * 7919 + 17);
+        predatorRand = new System.Random(pawn.thingIDNumber * 104729 + 4241);
         for (int i = 0; i < Slots; i++) shoals[i] = new Shoal();
+        for (int i = 0; i < PredatorSlots; i++) predators[i] = new Predator();
     }
 
     // Developer diagnostics (ticket 34), read only: the pawn's water test and each shoal's state.
@@ -178,15 +213,19 @@ internal sealed class FishShoals
             sb.Append(s.Live ? $" [{s.State} fade {s.Fade:0.00}{(s.Leaving ? " leaving" : "")} wet {wet}/{s.Count}]" : " [none]"); // not translated
         }
         sb.Append($" next spawn in {nextSpawnAt - time:0.0}s{(fishedOut ? ", fished out" : "")}"); // not translated
+        PredatorStats(out int shown, out int visible);
+        sb.Append($"; predators {shown} shown, {visible} visible, {predatorsWanted} wanted"); // not translated
         return sb.ToString();
     }
 
-    internal static int RenderQueue(bool freshwater) => (freshwater ? freshwaterMaterials : materials)?[0][0][0].renderQueue ?? -1;
 
     internal void Clear()
     {
         for (int i = 0; i < Slots; i++) shoals[i].Live = false;
-        time = nextSpawnAt = 0f;
+        for (int i = 0; i < PredatorSlots; i++) predators[i].Live = false;
+        predatorsWanted = 0;
+        predatorBody = -1;
+        time = nextSpawnAt = predatorCheckAt = predatorSpawnAt = 0f;
         fishedOut = false;
         LargestSpread = 0f;
     }
@@ -207,6 +246,26 @@ internal sealed class FishShoals
             maxFish = Mathf.Max(maxFish, n);
         }
         if (count == 0) minFish = 0;
+    }
+
+    // Developer tests, read only: predators live and not fading out, and predators drawn with any alpha (fading ones too).
+    internal void PredatorStats(out int shown, out int visible)
+    {
+        shown = visible = 0;
+        for (int i = 0; i < PredatorSlots; i++)
+        {
+            Predator p = predators[i];
+            if (!p.Live) continue;
+            if (!p.Leaving) shown++;
+            if (p.Fade > 0f) visible++;
+        }
+    }
+
+    // Developer captures, read only: the positions of the predators drawn with any alpha.
+    internal void PredatorPositions(System.Collections.Generic.List<Vector3> into)
+    {
+        for (int i = 0; i < PredatorSlots; i++)
+            if (predators[i].Live && predators[i].Fade > 0f) into.Add(new Vector3(predators[i].X, 0f, predators[i].Z));
     }
 
     // The nearest live shoal's leader that is not fading out; for stalking also not scattering. False with none.
@@ -256,6 +315,150 @@ internal sealed class FishShoals
             spread = Mathf.Max(spread, MoveFish(s, map, dt));
         }
         LargestSpread = spread;
+        UpdatePredators(map, pawnPos, dt);
+    }
+
+    // How many predators the body of water at the pawn's cell shows: none without a count, else one per half of the maximum
+    // count, at least one. Reads the model only.
+    private int PredatorsWantedAt(Map map, IntVec3 at)
+    {
+        MapComponent_FishStock fishStock = MapComponent_FishStock.Of(map);
+        predatorBody = fishStock?.BodyAt(at) ?? -1;
+        if (predatorBody < 0) return 0;
+        FishStockModel model = fishStock.Stock;
+        float count = model.Predators(predatorBody), maximum = model.PredatorMaximum;
+        if (count <= 0f || maximum <= 0f) return 0;
+        return Mathf.Clamp(Mathf.CeilToInt(MaxPredators * count / maximum), 1, MaxPredators);
+    }
+
+    // Keeps the predators to the number the water shows, re-read every RecheckSeconds (at once on entering the water), and
+    // moves them. Those over the number, left behind, or with the swimmer out of the water fade out.
+    private void UpdatePredators(Map map, Vector3 pawnPos, float dt)
+    {
+        if (!pawnInWater)
+        {
+            predatorsWanted = 0;
+            predatorCheckAt = time;
+        }
+        else if (time >= predatorCheckAt)
+        {
+            predatorCheckAt = time + RecheckSeconds;
+            predatorsWanted = PredatorsWantedAt(map, pawnPos.ToIntVec3());
+        }
+        int active = 0, free = -1;
+        for (int i = 0; i < PredatorSlots; i++)
+        {
+            Predator p = predators[i];
+            if (!p.Live)
+            {
+                if (free < 0) free = i;
+                continue;
+            }
+            if (p.Leaving) continue;
+            if (active >= predatorsWanted) p.Leaving = true;
+            else active++;
+        }
+        if (active < predatorsWanted && free >= 0 && time >= predatorSpawnAt)
+        {
+            TrySpawnPredator(predators[free], map, pawnPos);
+            predatorSpawnAt = time + RespawnSeconds;
+        }
+        for (int i = 0; i < PredatorSlots; i++)
+        {
+            Predator p = predators[i];
+            if (!p.Live) continue;
+            float dx = p.X - pawnPos.x, dz = p.Z - pawnPos.z;
+            float dist = Mathf.Sqrt(dx * dx + dz * dz);
+            if (!pawnInWater || dist > LeaveDistance) p.Leaving = true;
+            p.Fade = Mathf.MoveTowards(p.Fade, p.Leaving ? 0f : 1f, dt / FadeSeconds);
+            if (p.Leaving && p.Fade <= 0f)
+            {
+                p.Live = false;
+                continue;
+            }
+            SteerPredator(p, map, dx, dz, dist, dt);
+        }
+    }
+
+    // A predator on the same body of water a few cells from the pawn, in any direction. Six tries; after a miss the next try
+    // is RespawnSeconds later.
+    private void TrySpawnPredator(Predator p, Map map, Vector3 pawnPos)
+    {
+        MapComponent_FishStock fishStock = MapComponent_FishStock.Of(map);
+        for (int t = 0; t < 6; t++)
+        {
+            float a = PredatorRange(0f, Mathf.PI * 2f), r = PredatorRange(PredatorSpawnMin, PredatorSpawnMax);
+            float x = pawnPos.x + Mathf.Cos(a) * r, z = pawnPos.z + Mathf.Sin(a) * r;
+            var cell = new IntVec3(Mathf.FloorToInt(x), 0, Mathf.FloorToInt(z));
+            if (!WavesBridge.IsSwimmableFishingWater(map, cell) || fishStock == null || fishStock.BodyAt(cell) != predatorBody) continue;
+            p.Live = true;
+            p.Leaving = false;
+            p.Fade = 0f;
+            p.X = x;
+            p.Z = z;
+            p.Heading = p.Target = p.Yaw = PredatorRange(0f, 360f);
+            p.WanderAt = time + PredatorRange(3f, 6f);
+            p.SwayPhase = PredatorRange(0f, Mathf.PI * 2f);
+            p.Freshwater = !WavesBridge.IsSea(map.terrainGrid.TerrainAt(cell));
+            p.Lake = p.Freshwater && WavesBridge.IsLake(map, cell);
+            p.Cell = p.LookCell = IntVec3.Invalid;
+            p.Eased = -1f;
+            return;
+        }
+    }
+
+    // Wanders, drifts toward the nearest shoal, and turns back to a swimmer it has drifted away from; then swims like a shoal
+    // leader, looking ahead to keep off the shore, and eases to its cell's depth.
+    private void SteerPredator(Predator p, Map map, float dx, float dz, float dist, float dt)
+    {
+        if (time >= p.WanderAt)
+        {
+            p.Target = p.Heading + PredatorRange(-PredatorWanderTurn, PredatorWanderTurn);
+            p.WanderAt = time + PredatorRange(3f, 6f);
+        }
+        if (dist > PullDistance) p.Target = Mathf.Atan2(dz, dx) * Mathf.Rad2Deg + 180f;
+        else if (Nearest(new Vector3(p.X, 0f, p.Z), false, out Vector3 shoal) && Sq(shoal.x - p.X, shoal.z - p.Z) > PredatorNear * PredatorNear)
+            p.Target = Mathf.Atan2(shoal.z - p.Z, shoal.x - p.X) * Mathf.Rad2Deg;
+        float chosen = p.Target;
+        for (int k = 0; k < LookTurns.Length; k++)
+        {
+            float h = p.Target + LookTurns[k], a = h * Mathf.Deg2Rad;
+            var look = new IntVec3(Mathf.FloorToInt(p.X + Mathf.Cos(a) * LookAhead), 0, Mathf.FloorToInt(p.Z + Mathf.Sin(a) * LookAhead));
+            bool wet;
+            if (k == 0 && look == p.LookCell) wet = p.LookWet;
+            else
+            {
+                wet = WavesBridge.IsSwimmableFishingWater(map, look);
+                if (k == 0)
+                {
+                    p.LookCell = look;
+                    p.LookWet = wet;
+                }
+            }
+            if (!wet) continue;
+            if (k > 0) p.Target = h;
+            chosen = h;
+            break;
+        }
+        p.Heading = Mathf.Repeat(Mathf.MoveTowardsAngle(p.Heading, chosen, PredatorTurnSpeed * dt), 360f);
+        float rad = p.Heading * Mathf.Deg2Rad, step = PredatorSpeed * dt;
+        float nx = p.X + Mathf.Cos(rad) * step, nz = p.Z + Mathf.Sin(rad) * step;
+        if (WavesBridge.IsSwimmableFishingWater(map, new IntVec3(Mathf.FloorToInt(nx), 0, Mathf.FloorToInt(nz))))
+        {
+            p.X = nx;
+            p.Z = nz;
+        }
+        p.SwayPhase = Mathf.Repeat(p.SwayPhase + Mathf.PI * 2f * PredatorSwayHz * dt, Mathf.PI * 2f);
+        p.Yaw = p.Heading + 4f * Mathf.Sin(time * 1.1f);
+        var cell = new IntVec3(Mathf.FloorToInt(p.X), 0, Mathf.FloorToInt(p.Z));
+        if (cell != p.Cell)
+        {
+            p.Cell = cell;
+            p.Wet = WavesBridge.IsSwimmableFishingWater(map, cell);
+            if (p.Wet) p.Depth = Mathf.Clamp01(MapComponent_FishStock.SwimDepthAt(map, cell));
+            if (p.Wet && p.Eased < 0f) p.Eased = p.Depth;
+        }
+        if (p.Eased >= 0f) p.Eased = Mathf.MoveTowards(p.Eased, p.Depth, dt / DepthEaseSeconds);
     }
 
     // Keeps the swimmer's shoals topped up while they are in the water: one at a time, a second apart, up to the number the
@@ -306,6 +509,7 @@ internal sealed class FishShoals
             var cell = new IntVec3(Mathf.FloorToInt(x), 0, Mathf.FloorToInt(z));
             if (!WavesBridge.IsSwimmableFishingWater(map, cell)) continue;
             s.Freshwater = !WavesBridge.IsSea(map.terrainGrid.TerrainAt(cell));
+            s.Lake = s.Freshwater && WavesBridge.IsLake(map, cell);
             s.Shape = ShapeOf(OdysseyFish.ShoalSpecies(map, cell, rand));
             int full = FullCounts[(int)s.Shape], least = s.Shape == Shape.Long ? 1 : 3;
             s.Count = Mathf.Clamp(least + Mathf.RoundToInt((full - least) * stock), 1, Mathf.Min(full, MaxFish));
@@ -636,14 +840,16 @@ internal sealed class FishShoals
         return widest;
     }
 
-    // On a catch: the nearest fish of the nearest shoal is taken out of it, and the rest scatter.
-    internal void Spear(Vector3 at)
+    // On a catch: the nearest fish of the nearest shoal is taken out of it, and the rest scatter. True with the taken fish's
+    // shape (readability 03's catch looks draw it); false with no fish to take.
+    internal bool Spear(Vector3 at, out Shape shape)
     {
+        shape = Shape.Generic;
         Shoal nearest = null;
-        if (!Nearest(at, false, out Vector3 leader)) return;
+        if (!Nearest(at, false, out Vector3 leader)) return false;
         for (int i = 0; i < Slots && nearest == null; i++)
             if (shoals[i].Live && !shoals[i].Leaving && shoals[i].X == leader.x && shoals[i].Z == leader.z) nearest = shoals[i];
-        if (nearest == null) return;
+        if (nearest == null) return false;
         int pick = -1;
         float best = float.MaxValue;
         for (int f = 0; f < nearest.Count; f++)
@@ -654,11 +860,16 @@ internal sealed class FishShoals
             best = d;
             pick = f;
         }
-        if (pick < 0) return;
+        if (pick < 0) return false;
         nearest.Gone |= 1 << pick;
         float dx = nearest.X - at.x, dz = nearest.Z - at.z;
         StartScatter(nearest, Mathf.Atan2(dz, dx) * Mathf.Rad2Deg, Mathf.Sqrt(dx * dx + dz * dz), at.x, at.z);
+        shape = nearest.Shape;
+        return true;
     }
+
+    // A shape's texture at the medium blur level, the look the shapes were approved in.
+    internal static string TexPathOf(Shape shape) => TexPaths[(int)shape] + BlurLevels[1];
 
     // Draws the fish over swimmable water in view. A follower over land is left out and counted in skipped.
     internal void Draw(CellRect view, float y, ref int drawn, ref int skipped)
@@ -667,6 +878,7 @@ internal sealed class FishShoals
         {
             Shoal s = shoals[i];
             if (!s.Live || s.Fade <= 0f) continue;
+            Material[][][] set = null;
             for (int f = 0; f < s.Count; f++)
             {
                 if ((s.Gone & (1 << f)) != 0) continue;
@@ -679,42 +891,101 @@ internal sealed class FishShoals
                 Vector3 at = s.Pos[f];
                 at.y = y;
                 float depth = Mathf.Max(0f, s.Eased[f]);
-                float alpha = Mathf.Lerp(ShallowAlpha, DeepAlpha, depth) * s.Fade;
-                if (!DrawFish(at, s.Yaw[f], s.Shape, Mathf.Lerp(1f, DeepSize, depth), alpha, BlurLevelAt(depth), s.SwayPhase + f * 1.3f, s.Freshwater))
+                // Readability ticket 02: size and alpha fade only to the water's floor; the blur keeps the real depth (ticket 27).
+                float fade = DiveRules.FadeDepth(depth, s.Freshwater);
+                float alpha = Mathf.Lerp(ShallowAlpha, DeepAlpha, fade) * s.Fade;
+                set ??= FishSet(s.Freshwater, s.Lake);
+                if (!DrawFish(at, s.Yaw[f], s.Shape, Mathf.Lerp(1f, DeepSize, fade), alpha, BlurLevelAt(depth),
+                        s.SwayPhase + f * 1.3f, set))
                     continue;
                 DiveVisuals.ShadowDrawnHook?.Invoke(at);
                 drawn++;
             }
+        }
+        // Predators are counted apart, so the shoal fish counts and the every-frame fish checks still see only shoal fish.
+        for (int i = 0; i < PredatorSlots; i++)
+        {
+            Predator p = predators[i];
+            if (!p.Live || p.Fade <= 0f || !p.Wet || !view.Contains(p.Cell)) continue;
+            var at = new Vector3(p.X, y, p.Z);
+            float depth = Mathf.Max(0f, p.Eased);
+            // Readability 02: on lakes and rivers the same floor as the shoal fish; the sea's cap leaves the sea as it was.
+            float fade = DiveRules.FadeDepth(depth, p.Freshwater);
+            float alpha = Mathf.Lerp(PredatorShallowAlpha, PredatorDeepAlpha, fade) * p.Fade;
+            if (DrawShape(PredatorSet(p.Freshwater, p.Lake), PredatorShallowAlpha, predatorSwayMeshes, at, p.Yaw,
+                    PredatorSize * Mathf.Lerp(1f, DeepSize, fade), alpha, BlurLevelAt(depth), p.SwayPhase))
+                PredatorFishDrawn++;
         }
     }
 
     // 0 crisp over the shallowest water, 1 medium, 2 soft over the deepest.
     private static float BlurLevelAt(float depth) => depth * (BlurLevels.Length - 1);
 
+    // The fish and predator sets for the water, at its queue.
+    private static Material[][][] FishSet(bool freshwater, bool lake)
+    {
+        int? queue = WavesBridge.ArtQueue(freshwater, lake);
+        int key = queue ?? -1;
+        if (!fishSets.TryGetValue(key, out Material[][][] set)) fishSets[key] = set = BuildMaterials(queue);
+        return set;
+    }
+
+    private static Material[][] PredatorSet(bool freshwater, bool lake)
+    {
+        int? queue = WavesBridge.ArtQueue(freshwater, lake);
+        int key = queue ?? -1;
+        if (!predatorSets.TryGetValue(key, out Material[][] set)) predatorSets[key] = set = BuildLadder(PredatorTexPath, PredatorShallowAlpha, queue);
+        return set;
+    }
+
+    // Readability 03: a shoal fish's size factor and alpha over water of this swim depth, with fresh water's fade floor.
+    internal static void FadeLookAt(float depth, bool freshwater, out float sizeFactor, out float alpha)
+    {
+        float fade = DiveRules.FadeDepth(Mathf.Max(0f, depth), freshwater);
+        sizeFactor = Mathf.Lerp(1f, DeepSize, fade);
+        alpha = Mathf.Lerp(ShallowAlpha, DeepAlpha, fade);
+    }
+
+    // Readability 03: one fish drawn exactly as a shoal fish over this water (tint, depth fade, blur and queue), apart from
+    // the shoals so their counts and hooks never see it: the speared fish riding with the dive shadow. Heading as DrawFish.
+    internal static bool DrawLoneFish(Vector3 at, float heading, Shape shape, float depth, bool freshwater, bool lake, float phase)
+    {
+        FadeLookAt(depth, freshwater, out float sizeFactor, out float alpha);
+        return DrawFish(at, heading, shape, sizeFactor, alpha, BlurLevelAt(Mathf.Max(0f, depth)), phase, FishSet(freshwater, lake));
+    }
+
+    // The queue a fish draws at over this water; -1 before anything was drawn.
+    internal static int RenderQueue(bool freshwater, bool lake) => swayMeshes == null ? -1 : FishSet(freshwater, lake)[0][0][0].renderQueue;
+
+    internal static float ShallowFishAlpha => ShallowAlpha;
+
     // One fish at its depth's size factor, alpha and blur level, heading counter-clockwise from east, with the sway frame
     // for phase. The blur level crossfades its two neighbouring textures: the sharper layer at a1 and the softer one topping
     // it up so the core stays at alpha (a1 + a2 * (1 - a1) = alpha) and only the edge blends.
-    internal static bool DrawFish(Vector3 at, float heading, Shape shape, float sizeFactor, float alpha, float blurLevel, float phase, bool freshwater)
+    private static bool DrawFish(Vector3 at, float heading, Shape shape, float sizeFactor, float alpha, float blurLevel, float phase, Material[][][] set) =>
+        DrawShape(set[(int)shape], ShallowAlpha, swayMeshes, at, heading, Sizes[(int)shape] * sizeFactor,
+            alpha, blurLevel, phase);
+
+    // A fish or predator from its blur levels' material ladders (topAlpha the ladder's top step), size its length in cells.
+    private static bool DrawShape(Material[][] levels, float topAlpha, Mesh[] meshes, Vector3 at, float heading, float size, float alpha, float blurLevel, float phase)
     {
-        Material[][] levels = (freshwater ? freshwaterMaterials : materials)[(int)shape];
         float level = Mathf.Clamp(blurLevel, 0f, BlurLevels.Length - 1);
         int lower = Mathf.Min((int)level, BlurLevels.Length - 2);
         float soft = level - lower;
         float a1 = alpha * (1f - soft), a2 = (alpha - a1) / (1f - a1);
-        Material m1 = Step(levels[lower], a1), m2 = Step(levels[lower + 1], a2);
+        Material m1 = Step(levels[lower], a1, topAlpha), m2 = Step(levels[lower + 1], a2, topAlpha);
         if (m1 == null && m2 == null) return false;
         int frame = (int)(Mathf.Repeat(phase, Mathf.PI * 2f) / (Mathf.PI * 2f) * SwayFrames) % SwayFrames;
-        float size = Sizes[(int)shape] * sizeFactor;
         var matrix = Matrix4x4.TRS(at, Quaternion.AngleAxis(-heading, Vector3.up), new Vector3(size, 1f, size));
-        if (m1 != null) Graphics.DrawMesh(swayMeshes[frame], matrix, m1, 0);
-        if (m2 != null) Graphics.DrawMesh(swayMeshes[frame], matrix, m2, 0);
+        if (m1 != null) Graphics.DrawMesh(meshes[frame], matrix, m1, 0);
+        if (m2 != null) Graphics.DrawMesh(meshes[frame], matrix, m2, 0);
         return true;
     }
 
-    // The step for an alpha, as a share of ShallowAlpha; null when it rounds to nothing.
-    private static Material Step(Material[] steps, float alpha)
+    // The step for an alpha, as a share of the ladder's top alpha; null when it rounds to nothing.
+    private static Material Step(Material[] steps, float alpha, float topAlpha)
     {
-        int index = Mathf.CeilToInt(Mathf.Clamp01(alpha / ShallowAlpha) * AlphaSteps) - 1;
+        int index = Mathf.CeilToInt(Mathf.Clamp01(alpha / topAlpha) * AlphaSteps) - 1;
         return index < 0 ? null : steps[index];
     }
 
@@ -765,41 +1036,47 @@ internal sealed class FishShoals
         }
     }
 
-    // Built once, on the main thread, the first frame anything is drawn. Sea fish at Waves' sea-life queue, like the reef:
-    // over its opaque water body, under its foam. Lake and river fish at the freshwater queue (just over Living Waters'
-    // veil), the same set when there is no separate one.
-    internal static void EnsureMaterials(int? seaQueue, int? freshwaterQueue)
+    // Built once, on the main thread, the first frame anything is drawn. The material sets are made on first use, at the
+    // water's queue (FishSet): at sea over Waves' veil, in a river over Living Waters' veil, in a lake over its lake surface.
+    internal static void EnsureMaterials()
     {
-        if (materials != null) return;
-        materials = BuildMaterials(seaQueue);
-        freshwaterMaterials = freshwaterQueue is { } q && q != seaQueue ? BuildMaterials(q) : materials;
+        if (swayMeshes != null) return;
         swayMeshes = new Mesh[SwayFrames];
-        for (int k = 0; k < SwayFrames; k++) swayMeshes[k] = BentPlane(k * Mathf.PI * 2f / SwayFrames, Sway);
+        predatorSwayMeshes = new Mesh[SwayFrames];
+        for (int k = 0; k < SwayFrames; k++)
+        {
+            swayMeshes[k] = BentPlane(k * Mathf.PI * 2f / SwayFrames, Sway);
+            predatorSwayMeshes[k] = BentPlane(k * Mathf.PI * 2f / SwayFrames, PredatorSway);
+        }
     }
 
     private static Material[][][] BuildMaterials(int? renderQueue)
     {
         var set = new Material[TexPaths.Length][][];
-        for (int s = 0; s < TexPaths.Length; s++)
+        for (int s = 0; s < TexPaths.Length; s++) set[s] = BuildLadder(TexPaths[s], ShallowAlpha, renderQueue);
+        return set;
+    }
+
+    // One outline's [blur level][alpha step] materials, the steps evenly up to topAlpha.
+    private static Material[][] BuildLadder(string texPath, float topAlpha, int? renderQueue)
+    {
+        var levels = new Material[BlurLevels.Length][];
+        for (int l = 0; l < BlurLevels.Length; l++)
         {
-            set[s] = new Material[BlurLevels.Length][];
-            for (int l = 0; l < BlurLevels.Length; l++)
+            var tex = ContentFinder<Texture2D>.Get(texPath + BlurLevels[l]);
+            levels[l] = new Material[AlphaSteps];
+            for (int i = 0; i < AlphaSteps; i++)
             {
-                var tex = ContentFinder<Texture2D>.Get(TexPaths[s] + BlurLevels[l]);
-                set[s][l] = new Material[AlphaSteps];
-                for (int i = 0; i < AlphaSteps; i++)
+                var m = new Material(ShaderDatabase.Transparent)
                 {
-                    var m = new Material(ShaderDatabase.Transparent)
-                    {
-                        mainTexture = tex,
-                        color = new Color(Tint.r, Tint.g, Tint.b, ShallowAlpha * (i + 1f) / AlphaSteps),
-                    };
-                    if (renderQueue is { } queue) m.renderQueue = queue;
-                    set[s][l][i] = m;
-                }
+                    mainTexture = tex,
+                    color = new Color(Tint.r, Tint.g, Tint.b, topAlpha * (i + 1f) / AlphaSteps),
+                };
+                if (renderQueue is { } queue) m.renderQueue = queue;
+                levels[l][i] = m;
             }
         }
-        return set;
+        return levels;
     }
 
     // A unit plane like MeshPool.plane10, cut into columns along its length, the tail half shifted sideways by a travelling
@@ -839,6 +1116,8 @@ internal sealed class FishShoals
     }
 
     private float Range(float min, float max) => min + (float)rand.NextDouble() * (max - min);
+
+    private float PredatorRange(float min, float max) => min + (float)predatorRand.NextDouble() * (max - min);
 
     private static float Sq(float x, float z) => x * x + z * z;
 

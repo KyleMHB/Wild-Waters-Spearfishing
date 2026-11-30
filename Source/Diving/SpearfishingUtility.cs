@@ -34,14 +34,22 @@ public static class SpearfishingUtility
     // The shortest dive and the surface after it for this diver, what a trip must afford to set out (ticket 25), and one
     // freedive and float for this snorkeler (ticket 21).
     public static int ShortestDiveCycleTicks(Pawn pawn) =>
-        DiveRules.DiveCycleTicks(DiveRules.ShortestDiveTicks(pawn.GetStatValue(DiveGearDefOf.Spearfishing_DiveSuccess)), SurfaceRestFactor(pawn));
+        DiveRules.DiveCycleTicks(DiveRules.ShortestDiveTicks(pawn.GetStatValue(DiveGearDefOf.Spearfishing_DiveSuccess), BreathHold(pawn)),
+            SurfaceRestFactor(pawn));
+
+    // The diver's breath hold, the multiplier on every dive and freedive's length: 1 by default, 1.5 with the enlarged spleen.
+    // Read at dive decisions and safety checks, never on the draw threads.
+    public static float BreathHold(Pawn pawn) => pawn.GetStatValue(BreathHoldDefOf.Spearfishing_BreathHold);
 
     // The share of the usual rest this diver takes at the surface after a spearfishing dive: 1 without gear, less in a dry
     // snorkel (gear tiers ticket 04). Read at dive decisions and safety checks, never on the draw threads.
     public static float SurfaceRestFactor(Pawn pawn) => pawn.GetStatValue(SurfaceRestDefOf.Spearfishing_SurfaceRest);
 
-    public static int FreediveCycleTicks(Pawn pawn) =>
-        DiveRules.FreediveTicksFor(pawn.skills?.GetSkill(SkillDefOf.Melee)?.Level ?? 0) + DiveRules.FloatTicks;
+    // One snorkeling freedive's length for this pawn, from their Melee and breath hold.
+    public static int FreediveTicks(Pawn pawn) =>
+        DiveRules.FreediveTicksFor(pawn.skills?.GetSkill(SkillDefOf.Melee)?.Level ?? 0, BreathHold(pawn));
+
+    public static int FreediveCycleTicks(Pawn pawn) => FreediveTicks(pawn) + DiveRules.FloatTicks;
 
     public static bool RestedForATrip(Pawn pawn) =>
         pawn.needs?.rest == null || pawn.needs.rest.CurLevelPercentage >= DiveRules.MinRestToStart;
@@ -208,12 +216,19 @@ public static class SpearfishingUtility
     // Puts the catch in the pawn's inventory, for a diver whose trip ended away from dry land (drafted or interrupted). The
     // player can drop it from the gear tab, and once the pawn is free vanilla's unload-your-inventory job takes it to
     // storage. That flag unloads the rest of the inventory too, such as packed meals, which the pawn packs again later.
+    // The stringer keeps drawing on the pawn while they carry this catch (StringerDraw, readability ticket 01).
     public static void CarryCatch(Pawn pawn, int fish, IntVec3 water)
     {
         Map map = pawn.MapHeld;
+        var carried = new Dictionary<ThingDef, int>();
         foreach (IGrouping<ThingDef, ThingDef> species in Enumerable.Range(0, fish).Select(_ => map == null ? SpearfishingDefOf.Spearfishing_RawFish : OdysseyFish.CatchDef(map, water)).GroupBy(d => d))
+        {
+            int before = StringerDraw.HeldOf(pawn, species.Key);
             CarryStacks(pawn, species.Key, species.Count());
+            carried[species.Key] = StringerDraw.HeldOf(pawn, species.Key) - before;
+        }
         pawn.inventory.UnloadEverything = true;
+        StringerDraw.CarryHome(pawn, carried);
     }
 
     private static void CarryStacks(Pawn pawn, ThingDef def, int fish)

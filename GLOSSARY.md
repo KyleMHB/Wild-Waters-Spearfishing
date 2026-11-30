@@ -53,12 +53,22 @@ Sea floor of seaweed forest beside the reef, where fish are as dense as over ree
 _Avoid_: Seaweed, weed bed
 
 **Artificial reef**:
-A steel frame a constructor builds on bare sea floor (Construction work, a fixed cost in steel) that turns its cell to reef after 15 days and then disappears. Like natural reef, that cell then speeds its water's regrowth; it never spreads. It exists only with fish stock management on (ADR 0015).
+A 20 steel frame the reef nursery places on a bare painted cell next to grown floor, which a diver with Construction 12 builds and which turns into that neighbour's kind, reef or kelp, 7 days after it is built, and then disappears. The player can't place one by hand: it has no architect entry. Like natural reef, the new cell speeds its water's regrowth. A frame that finishes inside the reef nursery joins grown floor. It exists only with fish stock management on (ADR 0015, ADR 0025).
 _Avoid_: Fish attractor, reef block
 
+**Starter**:
+The reef starter, a building the player places inside the reef nursery for 150 steel, after the Spearfishing and Smithing research. Its kind, reef or kelp, is switched with a button on its blueprint or frame, for a whole selection at once, and is fixed once it is built. Kelp is offered only where map generation would place it, and it takes that map's colour. A built starter turns its cell into its kind after 15 days and disappears, and the cell is the nursery's first grown floor. It exists only with fish stock management on (ADR 0025).
+_Avoid_: Seed, seedling, cutting
+
+**Grown floor**:
+A nursery cell that a starter or an artificial reef frame has turned into reef or kelp. The nursery places frames on the bare cells beside it, and the overlay shades it fainter than a bare nursery cell. It stays in the nursery and stays when fish stock management is switched off. Natural reef and kelp are never grown floor, so they never make the nursery grow (ADR 0025).
+
 **Habitat restoration**:
-Spearfishing work, using Plants, of moving cuttings from existing reef or kelp to bare sea floor next to it, on sea floor the player has marked with the "Restore sea floor" order; the cell takes its neighbour's kind. Restored floor slowly spreads on its own within the marked area, while natural reef and the artificial reef never spread. It costs labour, not materials, and exists only with fish stock management on (ADR 0015).
+The mod's way of growing new reef and kelp with player effort: the player paints a reef nursery, places one starter in it, and the nursery places frames ring by ring around the grown floor. Nothing else turns bare sea floor into reef or kelp, and grown floor never spreads on its own. It replaced the earlier labour-only restoration, in which a diver moved cuttings onto bare floor with no frame (ADR 0015, ADR 0022, ADR 0025).
 _Avoid_: Replanting, reef farming
+
+**Reef nursery**:
+The bare sea floor the player paints for habitat restoration, one tool and no kind: one area per map, drawn as one sea-green overlay, fainter on grown cells, that overlaps spearfishing zones. The starter placed in it decides the kind. On its hourly tick the nursery places an artificial reef blueprint on each bare painted cell with grown floor beside it (orthogonally), of that neighbour's kind, so it grows outward from the starter and spends steel gradually. It cancels the blueprints it placed when a cell is cleared, and never touches a frame under construction, a starter or a blueprint placed by hand. Natural reef and kelp next to the nursery never grow into it. It is the mod's own grid, not a vanilla zone, area or designation (ADR 0022, ADR 0025).
 
 **Hatchery**:
 A powered building on land that raises fry from animal feed (hay, kibble, raw plant food); a hauler carries each full batch to the body of fishing water chosen on the hatchery and releases it there, adding to its fish stock but never past capacity. It exists only with fish stock management on (ADR 0015).
@@ -89,7 +99,7 @@ A diver's outing from shore to a spearfishing zone, a run of dives, and the swim
 _Avoid_: Run, session
 
 **Dive**:
-One breath-hold descent by a diver, 20 to 60 seconds at normal game speed, longer with skill, and cut short when the diver is tired. The diver swims about under the water, attempts a fish at intervals and surfaces where the dive ends.
+One breath-hold descent by a diver, 20 to 60 seconds at normal game speed, longer with skill, dive success and breath hold, and cut short when the diver is tired. The diver swims about under the water, attempts a fish at intervals and surfaces where the dive ends.
 _Avoid_: Attempt, shot (an attempt is a catch roll within a dive)
 
 **Snorkeling**:
@@ -112,6 +122,14 @@ _Avoid_: Breathing tube, scuba
 A small spacer-tier breathing unit held in the mouth, in the snorkel's place: worn with a mask, never with a snorkel. Like a better dry snorkel, it shortens the rest at the surface between spear dives and improves snorkeling; it does not lengthen dives.
 _Avoid_: Full-face mask, diving helmet, scuba, air tank
 
+**Breath hold**:
+A pawn stat, 100% by default, that multiplies how long each dive and freedive lasts. The enlarged spleen raises it. It changes no catch chance per roll: a longer dive means fewer surface breaks for the same time under water.
+_Avoid_: Lung capacity, oxygen, air
+
+**Diving genes**:
+The nictitating membrane, gills and the enlarged spleen, which exist only with Biotech. The membrane works like a glass mask and never adds to one, gills shorten the surface rest like a rebreather and stack with breathing gear, and the spleen raises breath hold.
+_Avoid_: Aquatic genes, water genes, mutations
+
 **Stringer**:
 What a diver keeps fish on during a trip; when it is full, the diver heads ashore.
 _Avoid_: Bag, inventory
@@ -131,6 +149,10 @@ _Avoid_: Diving recreation, fun
 **Sea life**:
 The fish and other creatures that Waves draws under the water; they are scenery, never the thing a diver catches.
 _Avoid_: Fish (when meaning the drawn shadows), targets
+
+**Soft surf**:
+A restyle of Waves' sea surf, on by default and turned off in the mod settings. While it is applied, Waves' own shore veil, lace foam and rollers are hidden, and Spearfishing draws a translucent veil that the reef, kelp, fish and dive shadow show through, foam just behind each breaking crest, and rollers that slow and bunch up near the shore, with open-sea swell as its own option (off by default). It changes nothing in Waves' files, and lakes and rivers keep Living Waters' look. It lays itself along Waves' public shore layout (`WavesApi.Shore`, Waves 1.5.0 or later) and reads a few Waves internals besides. When Waves is older than 1.5.0 or an internal it reads is missing, it stays off and Waves' surf shows as Waves ships it.
+_Avoid_: Surf showcase (its name on the developer branch), surf mod, wave restyle
 
 **Shoal**:
 A group of fish shadows that our dive visuals draw around a pawn in the water: a leader and its followers. Up to three per swimmer, fewer fish where the stock is low. Visual only: a catch comes from the fish stock, never from a shoal.

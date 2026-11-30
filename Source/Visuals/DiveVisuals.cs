@@ -9,8 +9,9 @@ namespace Spearfishing;
 // drawn face down while floating at the surface at the spot (ticket 18: the back of the head with its headgear and no body,
 // with sunk shoulders and a waterline ring, art/face-down/APPROVAL.md), a pawn-shaped shadow under the water while they
 // dive (ticket 26), a ripple as the head goes under and as it comes up, bubbles while down (ticket 20), shoals of fish around the
-// swimmer while they are in the water (ticket 23, FishShoals), and on a catch the nearest fish darting in to the spear with a
-// small burst. Cosmetic only (ADR 0002): the catch is rolled from the fish stock, and nothing here is saved, ticked or a
+// swimmer while they are in the water (ticket 23, FishShoals), and on a catch (readability 03, "fish rides") a small burst,
+// the speared fish riding on the spear tip ahead of the dive shadow until the diver comes up, then a flash of it at the
+// surface. Cosmetic only (ADR 0002): the catch is rolled from the fish stock, and nothing here is saved, ticked or a
 // Thing. Drawn on the frame clock with Graphics.DrawMesh, as Waves draws its sea life, but with our own textures and code.
 //
 // Cost: trips register here when their toils are built, and every frame hook returns at once while the list is empty, so
@@ -64,9 +65,9 @@ public static class DiveVisuals
     private const float ShallowBottomSize = 0.85f, DeepBottomSize = 0.55f;
     private const float ShallowBottomAlpha = 0.50f, DeepBottomAlpha = 0.22f;
     private const float DepthEaseSeconds = 0.5f;
-    // The heading follows the smoothed travel direction, turning at most this fast, in degrees per second. Travel slower than
-    // the minimum speed (cells per second) holds the last heading.
-    private const float TurnSpeed = 270f, VelocitySmoothSeconds = 0.15f, MinTravelSpeed = 0.3f;
+    // The heading follows the smoothed travel direction, turning at most DiveRules.DiveShadowTurnRate (slower the slower the
+    // diver swims, ticket 47). Travel slower than the minimum speed (cells per second) holds the last heading.
+    private const float VelocitySmoothSeconds = 0.15f, MinTravelSpeed = 0.3f;
     // Share of a dive spent going down, and coming up.
     private const float DescentShare = 0.35f, AscentShare = 0.35f;
     private const int DiveShadowSteps = 16;
@@ -88,6 +89,11 @@ public static class DiveVisuals
         // Clock time of the last catch, or below zero for none.
         public float SpearedAt = -1f;
         public Vector3 SpearedAt3;
+        // Readability 03's catch look: the speared fish's shape, whether it rides with the dive shadow until the diver comes
+        // up, and the clock time it then flashed at the surface (below zero for none).
+        public FishShoals.Shape SpearedShape;
+        public bool CarryingFish;
+        public float FishUpAt = -1f;
         // Clock times the head last went under and came up, or below zero for none playing.
         public float UnderAt = -1f, UpAt = -1f;
         // Clock time this dive's bubble cycle starts from.
@@ -106,8 +112,13 @@ public static class DiveVisuals
         public System.Random PostureRng;
         // Ticket 34 diagnostics: the last frame the dive shadow, and at least one of this swimmer's shoal fish, was drawn.
         public int ShadowFrame = -1, FishFrame = -1;
+        // Ticket 47 diagnostics: the heading the shadow was last drawn at, and its centre and drawn head relative to the pawn.
+        public float DrawnHeading;
+        public Vector3 DrawnCentreOffset, DrawnHeadOffset;
         // Ticket 34: whether the fishing water under the pawn was a lake or river, not the sea, so its art goes under that water.
         public bool Freshwater;
+        // Readability 02: whether that fresh water is a lake, whose art goes over Living Waters' lake surface.
+        public bool Lake;
         // Gear tiers ticket 11: the shark's game tick of arrival (-1 for none), the tick it was called off before striking
         // (-1 if not), whether it bites, and where it starts round the diver and which way it circles.
         public int SharkFrom = -1, SharkCalledOff = -1;
@@ -117,9 +128,13 @@ public static class DiveVisuals
 
     private static readonly List<Diver> divers = new();
     private static Material[] burstMaterials, rippleMaterials, bubbleMaterials;
-    // Per blur level, its alpha steps.
-    private static Material[][] diveShadowMaterials, freshwaterDiveShadowMaterials;
-    private static Material shouldersMaterial, freshwaterShouldersMaterial, waterlineMaterial;
+    // Per render queue (-1: the material's own; WavesBridge.ArtQueue gives the sea's, a river's and a lake's), the dive
+    // shadow's set, per blur level its alpha steps, and the sunk shoulders. Built on first use, so waters that share a queue
+    // share a set, and a lake's set is made at its own queue once Living Waters' surface has one.
+    private static readonly Dictionary<int, Material[][]> diveShadowSets = new();
+    private static readonly Dictionary<int, Material> shouldersMaterials = new();
+    private static Texture2D shouldersTex;
+    private static Material waterlineMaterial;
     private static float clock, frameDelta;
     private static int lastFrame = -1, lastTick = -1;
 
@@ -197,6 +212,24 @@ public static class DiveVisuals
     // (swim depth under 0.1) and over deep water (over 0.3). Reads shoal state only, so the camera does not matter.
     public static void FishBlurSample(Pawn pawn, ref float shallowSum, ref int shallowN, ref float deepSum, ref int deepN) =>
         DiverOf(pawn)?.Shoals.BlurSample(ref shallowSum, ref shallowN, ref deepSum, ref deepN);
+
+    // Ticket 42 diagnostics, read only: predator fish draws since the game started; one swimmer's predators live and not
+    // fading out, and those drawn with any alpha; and where those are (for captures).
+    public static int PredatorFishDrawn => FishShoals.PredatorFishDrawn;
+    public const int MaxPredatorFish = FishShoals.MaxPredators;
+
+    public static void PredatorStats(Pawn pawn, out int shown, out int visible)
+    {
+        shown = visible = 0;
+        DiverOf(pawn)?.Shoals.PredatorStats(out shown, out visible);
+    }
+
+    public static List<Vector3> PredatorPositions(Pawn pawn)
+    {
+        var at = new List<Vector3>();
+        DiverOf(pawn)?.Shoals.PredatorPositions(at);
+        return at;
+    }
 
     // Cells from the pawn to their nearest shoal's leader, or NaN with none.
     public static float NearestShoalDistance(Pawn pawn)
@@ -374,7 +407,7 @@ public static class DiveVisuals
     private const float SpearUnderAlpha = 0.55f;
     private static readonly Color SpearUnderTint = new(0.45f, 0.68f, 0.76f);
     private static Mesh spearFrontMesh, spearBackMesh;
-    private static readonly Dictionary<Material, Material> spearUnderSea = new(), spearUnderFreshwater = new();
+    private static readonly Dictionary<(Material, int), Material> spearUnder = new();
 
     // Ticket 35 diagnostics: side-spear draws since the game started, and, for the developer tests only, each one's pawn,
     // butt and tip as drawn. Null in play.
@@ -398,21 +431,21 @@ public static class DiveVisuals
         Matrix4x4 front = Matrix4x4.TRS(centre, spin, scale);
         Graphics.DrawMesh(spearFrontMesh, front, material, 0);
         var under = new Vector3(centre.x, AltitudeLayer.TerrainScatter.AltitudeFor(), centre.z);
-        Graphics.DrawMesh(spearBackMesh, Matrix4x4.TRS(under, spin, scale), UnderwaterSpear(material, diver.Freshwater), 0);
+        Graphics.DrawMesh(spearBackMesh, Matrix4x4.TRS(under, spin, scale), UnderwaterSpear(material, WavesBridge.ArtQueue(diver.Freshwater, diver.Lake)), 0);
         SwimSpearsDrawn++;
         // The butt and tip as drawn: the ends of the texture's length through the draw matrix.
         SwimSpearDrawnHook?.Invoke(pawn, front.MultiplyPoint3x4(new Vector3(-0.5f, 0f, 0f)), front.MultiplyPoint3x4(new Vector3(0.5f, 0f, 0f)));
         return true;
     }
 
-    private static Material UnderwaterSpear(Material spear, bool freshwater)
+    // Cached per spear material and queue (-1: the material's own).
+    private static Material UnderwaterSpear(Material spear, int? queue)
     {
-        var cache = freshwater ? spearUnderFreshwater : spearUnderSea;
-        if (cache.TryGetValue(spear, out Material under)) return under;
-        int? queue = freshwater ? WavesBridge.FreshwaterArtRenderQueue ?? WavesBridge.SeaArtRenderQueue : WavesBridge.SeaArtRenderQueue;
+        var key = (spear, queue ?? -1);
+        if (spearUnder.TryGetValue(key, out Material under)) return under;
         Color c = spear.color * SpearUnderTint;
         under = Tinted((Texture2D)spear.mainTexture, c, SpearUnderAlpha, queue);
-        cache[spear] = under;
+        spearUnder[key] = under;
         return under;
     }
 
@@ -471,9 +504,11 @@ public static class DiveVisuals
 
     private static float BlurLevel(Diver diver) => diver.WaterDepth * (DiveShadowBlurLevels.Length - 1);
 
-    private static float BottomSize(Diver diver) => Mathf.Lerp(ShallowBottomSize, DeepBottomSize, diver.WaterDepth);
+    // Readability ticket 02: size and alpha fade only to the floor for the water (DiveRules.FadeDepth); the blur keeps the
+    // water's own depth (ticket 27).
+    private static float BottomSize(Diver diver) => Mathf.Lerp(ShallowBottomSize, DeepBottomSize, DiveRules.FadeDepth(diver.WaterDepth, diver.Freshwater));
 
-    private static float BottomAlpha(Diver diver) => Mathf.Lerp(ShallowBottomAlpha, DeepBottomAlpha, diver.WaterDepth);
+    private static float BottomAlpha(Diver diver) => Mathf.Lerp(ShallowBottomAlpha, DeepBottomAlpha, DiveRules.FadeDepth(diver.WaterDepth, diver.Freshwater));
 
     private static Diver DiverOf(Pawn pawn) =>
         divers.Count == 0 || pawn?.jobs?.curDriver is not JobDriver_SeaTrip driver ? null : DiverFor(driver);
@@ -498,6 +533,11 @@ public static class DiveVisuals
         if (diver == null) return;
         diver.UpAt = clock;
         diver.UnderAt = -1f;
+        if (diver.CarryingFish)
+        {
+            diver.CarryingFish = false;
+            diver.FishUpAt = clock;
+        }
         ComingUpEffects++;
         DiveSounds.Notify_CameUp(driver.pawn);
     }
@@ -636,7 +676,8 @@ public static class DiveVisuals
         Material m1 = Step(sharkMaterials[lower], a1 / SharkShallowAlpha), m2 = Step(sharkMaterials[lower + 1], a2 / SharkShallowAlpha);
         if (m1 != null || m2 != null)
         {
-            float size = SharkLength * BottomSize(diver) / DeepBottomSize * pose.Size;
+            // The water's own depth, not the fade floor: the shark's approved size stays whatever the sea option.
+            float size = SharkLength * Mathf.Lerp(ShallowBottomSize, DeepBottomSize, diver.WaterDepth) / DeepBottomSize * pose.Size;
             int frame = (int)(Mathf.Repeat(s * SharkSwayHz, 1f) * SharkSwayFrames) % SharkSwayFrames;
             var at = new Vector3(centre.x + pose.X, AltitudeLayer.TerrainScatter.AltitudeFor(), centre.z + pose.Z);
             var matrix = Matrix4x4.TRS(at, Quaternion.AngleAxis(-pose.Heading, Vector3.up), new Vector3(size, 1f, size));
@@ -662,8 +703,14 @@ public static class DiveVisuals
             if (diver.Driver != driver) continue;
             Vector3 centre = diver.Pawn.DrawPos;
             // The nearest fish of the nearest shoal is taken and the rest scatter (the user dropped the fish darting in to
-            // the spear: it read as the fish flying at the pawn).
-            diver.Shoals.Spear(centre);
+            // the spear: it read as the fish flying at the pawn). Only a fish taken from a shoal rides on the spear; with none
+            // in reach the burst plays alone, and a fish already riding from this dive keeps riding.
+            if (!diver.Shoals.Spear(centre, out FishShoals.Shape shape)) CatchesWithoutShoalFish++;
+            else if (diver.Driver.Submerged)
+            {
+                diver.SpearedShape = shape;
+                diver.CarryingFish = true;
+            }
             diver.SpearedAt3 = centre;
             diver.SpearedAt = clock;
             SpearEffects++;
@@ -680,11 +727,47 @@ public static class DiveVisuals
     public static bool DiveShadowDrawnThisFrame(Pawn pawn) => DiverOf(pawn) is { } diver && diver.ShadowFrame == Time.frameCount;
     public static bool FishDrawnThisFrame(Pawn pawn) => DiverOf(pawn) is { } diver && diver.FishFrame == Time.frameCount;
 
+    // Ticket 47 diagnostics, read only: from the dive shadow's last draw, its heading and where its centre and its head were
+    // relative to the pawn's draw position (x east, z north), and the diver's smoothed speed in cells per real second. False
+    // before the shadow was drawn for this diver.
+    public static bool DiveShadowPoseOf(Pawn pawn, out float heading, out Vector3 centreOffset, out Vector3 headOffset)
+    {
+        heading = float.NaN;
+        centreOffset = headOffset = Vector3.zero;
+        if (DiverOf(pawn) is not { ShadowFrame: >= 0 } diver) return false;
+        heading = diver.DrawnHeading;
+        centreOffset = diver.DrawnCentreOffset;
+        headOffset = diver.DrawnHeadOffset;
+        return true;
+    }
+
+    public static float DiveSpeedOf(Pawn pawn) => DiverOf(pawn) is { } diver ? diver.Velocity.magnitude : float.NaN;
+
     // Developer diagnostics (ticket 34), read only: this swimmer's shoal states, and the render queues of the dive shadow and
     // of the fish (-1 before anything was drawn).
     public static string ShoalDiagnosis(Pawn pawn) => DiverOf(pawn)?.Shoals.Diagnose() ?? "no diver"; // not translated
-    public static int DiveShadowRenderQueue(bool freshwater) => (freshwater ? freshwaterDiveShadowMaterials : diveShadowMaterials)?[0][0].renderQueue ?? -1;
-    public static int FishRenderQueue(bool freshwater) => FishShoals.RenderQueue(freshwater);
+    public static int DiveShadowRenderQueue(bool freshwater) => burstMaterials == null ? -1 : DiveShadowSet(freshwater, false)[0][0].renderQueue;
+    public static int FishRenderQueue(bool freshwater) => FishShoals.RenderQueue(freshwater, false);
+    // Readability 02: the same under a lake.
+    public static int LakeDiveShadowRenderQueue() => burstMaterials == null ? -1 : DiveShadowSet(true, true)[0][0].renderQueue;
+    public static int LakeFishRenderQueue() => FishShoals.RenderQueue(true, true);
+
+    private static Material[][] DiveShadowSet(bool freshwater, bool lake)
+    {
+        int? queue = WavesBridge.ArtQueue(freshwater, lake);
+        int key = queue ?? -1;
+        if (!diveShadowSets.TryGetValue(key, out Material[][] set)) diveShadowSets[key] = set = DiveShadowMaterials(queue);
+        return set;
+    }
+
+    private static Material ShouldersMaterial(bool freshwater, bool lake)
+    {
+        int? queue = WavesBridge.ArtQueue(freshwater, lake);
+        int key = queue ?? -1;
+        if (!shouldersMaterials.TryGetValue(key, out Material shoulders))
+            shouldersMaterials[key] = shoulders = Tinted(shouldersTex, ShadowColor, ShouldersAlpha, queue);
+        return shoulders;
+    }
 
     // Called once per map per frame (Map.MapUpdate postfix).
     internal static void MapUpdate(Map map)
@@ -749,8 +832,14 @@ public static class DiveVisuals
         // Face down, the drawn head is turned to the heading about the pawn's centre (FaceDownHeadingOf), so the planes
         // placed from it turn with it.
         Vector3 headOffset = pawn.Drawer.renderer.BaseHeadOffsetAt(Rot4.North) - new Vector3(0f, 0f, SwimHeadSink);
+        // Ticket 47: under the water the shadow turns about the middle of its body, which stays where the game draws a
+        // swimmer's head, a fixed offset from the pawn whatever the heading; its head leads the body along the heading and
+        // swings round that point. The going-under ripple and the bubbles come from the shadow's head.
+        Vector3 bodyCentre = centre + headOffset;
+        float h = diver.Heading * Mathf.Deg2Rad;
+        Vector3 shadowHead = new(bodyCentre.x + DiveShadowOffset * Mathf.Sin(h), bodyCentre.y, bodyCentre.z + DiveShadowOffset * Mathf.Cos(h));
         if (look == Look.FaceDown) headOffset = Quaternion.AngleAxis(diver.Heading, Vector3.up) * headOffset;
-        Vector3 head = centre + headOffset;
+        Vector3 head = look == Look.Hidden ? shadowHead : centre + headOffset;
         float under = AltitudeLayer.TerrainScatter.AltitudeFor(), over = AltitudeLayer.Item.AltitudeFor();
         float upT = diver.UpAt >= 0f ? clock - diver.UpAt : -1f, underT = diver.UnderAt >= 0f ? clock - diver.UnderAt : -1f;
 
@@ -759,7 +848,7 @@ public static class DiveVisuals
             // The shoulders and waterline sit behind the head along the heading and turn with it (the third review).
             Quaternion turn = Quaternion.AngleAxis(diver.Heading, Vector3.up);
             Vector3 shoulders = head + turn * new Vector3(0f, 0f, -ShouldersOffset), waterline = head + turn * new Vector3(0f, 0f, -WaterlineOffset);
-            DrawPlane(new Vector3(shoulders.x, under, shoulders.z), turn, ShouldersSize, diver.Freshwater ? freshwaterShouldersMaterial : shouldersMaterial);
+            DrawPlane(new Vector3(shoulders.x, under, shoulders.z), turn, ShouldersSize, ShouldersMaterial(diver.Freshwater, diver.Lake));
             DrawPlane(new Vector3(waterline.x, over, waterline.z), turn, WaterlineSize, waterlineMaterial);
             FaceDownShapesDrawn++;
         }
@@ -777,19 +866,31 @@ public static class DiveVisuals
             int lower = Mathf.Min((int)level, DiveShadowBlurLevels.Length - 2);
             float soft = level - lower;
             float a = alpha * DiveShadowSurfaceAlpha, a1 = a * (1f - soft), a2 = (a - a1) / (1f - a1);
-            Material[][] shadowSet = diver.Freshwater ? freshwaterDiveShadowMaterials : diveShadowMaterials;
+            Material[][] shadowSet = DiveShadowSet(diver.Freshwater, diver.Lake);
             Material m1 = Step(shadowSet[lower], a1 / DiveShadowSurfaceAlpha);
             Material m2 = Step(shadowSet[lower + 1], a2 / DiveShadowSurfaceAlpha);
             if (m1 != null || m2 != null)
             {
-                // The head leads, so the shadow's centre trails it, opposite the way of travel.
-                float h = diver.Heading * Mathf.Deg2Rad;
-                var at = new Vector3(head.x - DiveShadowOffset * Mathf.Sin(h), under, head.z - DiveShadowOffset * Mathf.Cos(h));
+                var at = new Vector3(bodyCentre.x, under, bodyCentre.z);
                 var turn = Quaternion.AngleAxis(diver.Heading, Vector3.up);
                 if (m1 != null) DrawPlane(at, turn, size, m1);
                 if (m2 != null) DrawPlane(at, turn, size, m2);
                 DiveShadowsDrawn++;
                 diver.ShadowFrame = Time.frameCount;
+                diver.DrawnHeading = diver.Heading;
+                diver.DrawnCentreOffset = new Vector3(at.x - centre.x, 0f, at.z - centre.z);
+                diver.DrawnHeadOffset = new Vector3(shadowHead.x - centre.x, 0f, shadowHead.z - centre.z);
+            }
+            // Readability 03: the speared fish rides across the spear tip, just ahead of the shadow's head, and wriggles.
+            if (diver.CarryingFish)
+            {
+                Vector3 tip = new(shadowHead.x + RideAhead * Mathf.Sin(h), under, shadowHead.z + RideAhead * Mathf.Cos(h));
+                float wriggle = RideWriggle * Mathf.Sin(clock * RideWriggleHz * Mathf.PI * 2f);
+                // The fish art faces east: turned across the heading (the shoal draw takes degrees counter-clockwise from east).
+                // Drawn as a shoal fish over the water the diver is in, so it fades, blurs and queues as they do.
+                if (FishShoals.DrawLoneFish(tip, -(diver.Heading + wriggle), diver.SpearedShape, diver.WaterDepth, diver.Freshwater, diver.Lake,
+                        clock * RideWriggleHz * Mathf.PI * 2f))
+                    RidingFishDrawn++;
             }
         }
 
@@ -875,13 +976,18 @@ public static class DiveVisuals
         if (cellDepth >= 0f)
         {
             diver.WaterDepth = Mathf.MoveTowards(diver.WaterDepth, cellDepth, frameDelta / DepthEaseSeconds);
-            diver.Freshwater = !WavesBridge.IsSea(pawn.Map.terrainGrid.TerrainAt(pos.ToIntVec3()));
+            IntVec3 cell = pos.ToIntVec3();
+            diver.Freshwater = !WavesBridge.IsSea(pawn.Map.terrainGrid.TerrainAt(cell));
+            diver.Lake = diver.Freshwater && WavesBridge.IsLake(pawn.Map, cell);
         }
         UpdateHeading(diver, pos);
         diver.WasSubmerged = submerged;
         if (diver.UnderAt >= 0f && clock - diver.UnderAt >= RippleSeconds) diver.UnderAt = -1f;
         if (diver.UpAt >= 0f && clock - diver.UpAt >= RippleSeconds) diver.UpAt = -1f;
         if (diver.SpearedAt >= 0f && clock - diver.SpearedAt >= BurstSeconds) diver.SpearedAt = -1f;
+        if (diver.FishUpAt >= 0f && clock - diver.FishUpAt >= FishFlashSeconds) diver.FishUpAt = -1f;
+        // A fish still riding when the diver is no longer under (a load, an interrupted dive) is dropped.
+        if (diver.CarryingFish && !submerged) diver.CarryingFish = false;
     }
 
     // The heading eases toward the smoothed direction of travel; standing still, or paused, it holds. A jump of more than a
@@ -897,25 +1003,77 @@ public static class DiveVisuals
         diver.Velocity = Vector3.Lerp(diver.Velocity, step / frameDelta, blend);
         if (diver.Velocity.magnitude < MinTravelSpeed) return;
         float target = Mathf.Atan2(diver.Velocity.x, diver.Velocity.z) * Mathf.Rad2Deg;
-        diver.Heading = Mathf.Repeat(Mathf.MoveTowardsAngle(diver.Heading, target, TurnSpeed * frameDelta), 360f);
+        // Only the dive shadow rolls slowly; the face-down look at the surface keeps the full rate (ticket 47's scope).
+        float rate = diver.Driver.Submerged ? DiveRules.DiveShadowTurnRate(diver.Velocity.magnitude) : DiveRules.FullTurnSpeed;
+        diver.Heading = Mathf.Repeat(Mathf.MoveTowardsAngle(diver.Heading, target, rate * frameDelta), 360f);
     }
 
-    // The burst on a catch.
+    // Readability 03, the user's pick "fish rides" (2026-11-21): on a catch the burst plays at the spot, and the speared fish
+    // is drawn across the spear tip ahead of the dive shadow's head until the diver comes up; then it flashes at the surface:
+    // it grows, flips over and fades inside a ring. Both match the dive shadow and the shoal fish (the user, 2026-11-21: "It
+    // should match the shadow of the diver and the other fish"): the same dark tint, and a shoal fish's size and alpha over
+    // the water the diver is in, with fresh water's fade floor. The riding fish is drawn as a shoal fish, blur and queue too;
+    // the flash, over the water's surface, peaks at that size and alpha.
+    private const float RideAhead = 0.4f, RideWriggle = 18f, RideWriggleHz = 3f;
+    private const float FishFlashSeconds = 1.2f, FishFlashGrow = 1.3f, FishFlashTurn = 160f;
+    private const int FishFlashSteps = 16;
+    // The flash per shape, its steps evenly up to a shoal fish's top alpha.
+    private static Dictionary<FishShoals.Shape, Material[]> flashMaterials;
+
+    // Readability 03 diagnostics, read only: riding-fish and surface-flash draws since the game started; whether a pawn's
+    // speared fish is riding with the dive shadow, or flashing at the surface; the cosmetic clock in seconds, which the
+    // catch look is timed by; and the render queue the riding fish draws at over the sea, a river or a lake.
+    public static int RidingFishDrawn { get; private set; }
+    public static int FishFlashesDrawn { get; private set; }
+    // Catch notices that found no shoal fish to take, so started no riding fish.
+    public static int CatchesWithoutShoalFish { get; private set; }
+    public static bool RidingFish(Pawn pawn) => DiverOf(pawn) is { CarryingFish: true };
+    public static bool FishFlashing(Pawn pawn) => DiverOf(pawn) is { FishUpAt: >= 0f };
+    public static float Clock => clock;
+
+    public static int RideFishRenderQueue(bool freshwater, bool lake)
+    {
+        EnsureMaterials();
+        return FishShoals.RenderQueue(freshwater, lake);
+    }
+
+    // The burst on a catch, and the riding fish's flash as the diver comes up.
     private static void Draw(Diver diver)
     {
+        float over = AltitudeLayer.MoteLow.AltitudeFor();
+        if (diver.FishUpAt >= 0f) DrawFishFlash(diver, diver.Pawn.DrawPos, (clock - diver.FishUpAt) / FishFlashSeconds);
         if (diver.SpearedAt < 0f) return;
-        float burstT = clock - diver.SpearedAt;
-        if (burstT < BurstSeconds)
-        {
-            float k = burstT / BurstSeconds;
-            Material burst = Step(burstMaterials, 1f - k);
-            if (burst != null)
-            {
-                float size = Mathf.Lerp(BurstMinSize, BurstMaxSize, k);
-                var at = new Vector3(diver.SpearedAt3.x, AltitudeLayer.MoteLow.AltitudeFor(), diver.SpearedAt3.z);
-                Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(at, Quaternion.identity, new Vector3(size, 1f, size)), burst, 0);
-            }
-        }
+        float k = (clock - diver.SpearedAt) / BurstSeconds;
+        if (k >= 1f) return;
+        Material burst = Step(burstMaterials, 1f - k);
+        if (burst != null) DrawPlane(new Vector3(diver.SpearedAt3.x, over, diver.SpearedAt3.z), Mathf.Lerp(BurstMinSize, BurstMaxSize, k), burst);
+    }
+
+    private static void DrawFishFlash(Diver diver, Vector3 at, float k)
+    {
+        if (k < 0f || k >= 1f) return;
+        float y = AltitudeLayer.MoteLow.AltitudeFor();
+        Material ring = Step(rippleMaterials, 1f - k);
+        if (ring != null) DrawPlane(new Vector3(at.x, y, at.z), Mathf.Lerp(RippleStartSize, RippleEndSize, EaseOut(k)), ring);
+        FishShoals.FadeLookAt(diver.WaterDepth, diver.Freshwater, out float sizeFactor, out float alpha);
+        Material fish = Step(FlashMaterials(diver.SpearedShape), alpha / FishShoals.ShallowFishAlpha * (1f - k * k * k));
+        if (fish == null) return;
+        float size = FishShoals.SizeOf(diver.SpearedShape) * sizeFactor * Mathf.Lerp(1f, FishFlashGrow, EaseOut(k));
+        var turn = Quaternion.AngleAxis(diver.Heading + FishFlashTurn * EaseOut(k), Vector3.up);
+        DrawPlane(new Vector3(at.x, y + 0.01f, at.z), turn, size, fish);
+        FishFlashesDrawn++;
+    }
+
+    private static Material[] FlashMaterials(FishShoals.Shape shape)
+    {
+        flashMaterials ??= new();
+        if (flashMaterials.TryGetValue(shape, out var steps)) return steps;
+        var tex = ContentFinder<Texture2D>.Get(FishShoals.TexPathOf(shape));
+        steps = new Material[FishFlashSteps];
+        for (int i = 0; i < FishFlashSteps; i++)
+            steps[i] = Tinted(tex, ShadowColor, FishShoals.ShallowFishAlpha * (i + 1f) / FishFlashSteps, null);
+        flashMaterials[shape] = steps;
+        return steps;
     }
 
     // Graphics.DrawMesh draws with the material as it is at render time, so fades use a few prebuilt alpha steps.
@@ -929,10 +1087,10 @@ public static class DiveVisuals
     {
         if (burstMaterials != null) return;
         // At sea the art goes over Waves' opaque water body and its shore veil, under its rollers and foam (ticket 34: the
-        // veil's bands hid it). Under a lake or river it goes just over Living Waters' veil when that mod is loaded (its
-        // drifting patches hid it too), else as at sea.
-        int? underwater = WavesBridge.SeaArtRenderQueue, freshwater = WavesBridge.FreshwaterArtRenderQueue ?? underwater;
-        FishShoals.EnsureMaterials(underwater, freshwater);
+        // veil's bands hid it). Under a lake or river it goes over Living Waters' layers that hid it (WavesBridge.ArtQueue);
+        // those sets are made on first use, at the queue for the water.
+        int? underwater = WavesBridge.SeaArtRenderQueue;
+        FishShoals.EnsureMaterials();
         var burstTex = ContentFinder<Texture2D>.Get(BurstTexPath);
         burstMaterials = new Material[FadeSteps];
         for (int i = 0; i < FadeSteps; i++)
@@ -946,14 +1104,10 @@ public static class DiveVisuals
         }
 
         var waterlineTex = ContentFinder<Texture2D>.Get(WaterlineTexPath);
-        var shouldersTex = ContentFinder<Texture2D>.Get(ShouldersTexPath);
-        shouldersMaterial = Tinted(shouldersTex, ShadowColor, ShouldersAlpha, underwater);
-        freshwaterShouldersMaterial = freshwater != underwater ? Tinted(shouldersTex, ShadowColor, ShouldersAlpha, freshwater) : shouldersMaterial;
+        shouldersTex = ContentFinder<Texture2D>.Get(ShouldersTexPath);
         waterlineMaterial = Tinted(waterlineTex, WaterlineColor, WaterlineAlpha, null);
         spearFrontMesh = HalfPlane(front: true);
         spearBackMesh = HalfPlane(front: false);
-        diveShadowMaterials = DiveShadowMaterials(underwater);
-        freshwaterDiveShadowMaterials = freshwater != underwater ? DiveShadowMaterials(freshwater) : diveShadowMaterials;
         // Sharks are only ever in the sea.
         sharkMaterials = new Material[DiveShadowBlurLevels.Length][];
         for (int level = 0; level < DiveShadowBlurLevels.Length; level++)

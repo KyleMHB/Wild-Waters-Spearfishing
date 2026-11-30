@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- The nictitating membrane counts as a glass mask (ADR 0019). The part names the gene, so it lives in the Biotech folder
+       with the gene def; without Biotech the stat has no part at all. Creates <parts> when no other patch has. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/StatDef[defName="Spearfishing_DiveSuccess"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="Spearfishing_DiveSuccess"]/parts</xpath>
+      <value>
+        <li Class="Spearfishing.StatPart_NictitatingMembrane">
+          <gene>Spearfishing_NictitatingMembrane</gene>
+        </li>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="Spearfishing_DiveSuccess"]</xpath>
+      <value>
+        <parts>
+          <li Class="Spearfishing.StatPart_NictitatingMembrane">
+            <gene>Spearfishing_NictitatingMembrane</gene>
+          </li>
+        </parts>
+      </value>
+    </nomatch>
+  </Operation>
+</Patch>

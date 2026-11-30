@@ -87,4 +87,131 @@
       </li>
     </subSounds>
   </SoundDef>
+
+  <!-- Ticket 45: event and work sounds, played by Source/Audio/EventSounds.cs on the current map and in view, whatever the dive
+       visuals setting. Every clip is Core RimWorld audio, retuned to about the loudness of vanilla work sounds. -->
+
+  <!-- A shark strikes (it bites or is driven off): the bridge-collapse splash pitched down for a big body, under a low
+       emerge-from-water slosh for the thrash. -->
+  <SoundDef>
+    <defName>Spearfishing_SharkThrash</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>1</maxSimultaneous>
+    <subSounds>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Misc/BridgeCollapseWater</clipPath>
+          </li>
+        </grains>
+        <volumeRange>16~20</volumeRange>
+        <pitchRange>0.8~0.92</pitchRange>
+        <distRange>10~45</distRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Folder">
+            <clipFolderPath>Misc/EmergeFromWater</clipFolderPath>
+          </li>
+        </grains>
+        <volumeRange>12~15</volumeRange>
+        <pitchRange>0.75~0.85</pitchRange>
+        <distRange>10~45</distRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+    </subSounds>
+  </SoundDef>
+
+  <!-- One crack of the urchin cull, repeated through the work: vanilla's stone melee hits, quiet and pitched up so they are
+       small and brittle. -->
+  <SoundDef>
+    <defName>Spearfishing_CullUrchins</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>2</maxSimultaneous>
+    <subSounds>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Folder">
+            <clipFolderPath>Impact/MeleeHit_Stone</clipFolderPath>
+          </li>
+        </grains>
+        <volumeRange>8~11</volumeRange>
+        <pitchRange>1.25~1.5</pitchRange>
+        <distRange>8~35</distRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+    </subSounds>
+  </SoundDef>
+
+  <!-- A pail of fry poured into the water: the emerge-from-water clips pitched up for a small splash, over a wet cleaning
+       slosh for the pour. -->
+  <SoundDef>
+    <defName>Spearfishing_FryRelease</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>2</maxSimultaneous>
+    <subSounds>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Folder">
+            <clipFolderPath>Misc/EmergeFromWater</clipFolderPath>
+          </li>
+        </grains>
+        <volumeRange>12~15</volumeRange>
+        <pitchRange>1.25~1.4</pitchRange>
+        <distRange>8~35</distRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Folder">
+            <clipFolderPath>Interact/Work/Clean/Cleaning_Fluid</clipFolderPath>
+          </li>
+        </grains>
+        <volumeRange>9~12</volumeRange>
+        <pitchRange>0.95~1.05</pitchRange>
+        <distRange>8~35</distRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+    </subSounds>
+  </SoundDef>
+
+  <!-- An artificial reef sinks into place, grows a stage or becomes reef: vanilla's metal drop pitched far down so it is a
+       muffled clank under water, over a low, quiet bridge-collapse splash for the settle. -->
+  <SoundDef>
+    <defName>Spearfishing_ReefSettle</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>2</maxSimultaneous>
+    <subSounds>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Interact/Haul/Drop/MetalDrop</clipPath>
+          </li>
+        </grains>
+        <volumeRange>10~13</volumeRange>
+        <pitchRange>0.55~0.65</pitchRange>
+        <distRange>8~35</distRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Misc/BridgeCollapseWater</clipPath>
+          </li>
+        </grains>
+        <volumeRange>7~9</volumeRange>
+        <pitchRange>0.7~0.8</pitchRange>
+        <distRange>8~35</distRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+    </subSounds>
+  </SoundDef>
 </Defs>

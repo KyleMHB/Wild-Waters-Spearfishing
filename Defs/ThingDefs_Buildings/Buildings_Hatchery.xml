@@ -14,13 +14,12 @@
     <label>hatchery</label>
     <description>An aerated tank that raises fry from animal feed: hay, kibble or raw plant food. While powered and fed it fills a pail of fry every few days, and a hauler carries the pail to the body of fishing water you choose and releases the fry there. They join that water's fish stock at once, never past what the water can hold, and carry about half the nutrition of the feed that raised them.\n\nNeeds fish stock management turned on in the mod settings, and the Spearfishing and Electricity research.</description>
     <graphicData>
-      <!-- Approved art; see art/hatchery/APPROVAL.md. -->
+      <!-- The author's tank (2026-11-23), with fish swimming in it (CompProperties_Hatchery's water frames); see
+           art/hatchery/APPROVAL.md and art/nursery-tank/. No shadowData: a box shadow would show round the round tank as a
+           dark square. -->
       <texPath>Things/Spearfishing/Building/Hatchery</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(2,2)</drawSize>
-      <shadowData>
-        <volume>(1.8, 0.4, 1.8)</volume>
-      </shadowData>
       <damageData>
         <rect>(0.1,0.1,1.8,1.8)</rect>
       </damageData>
@@ -86,6 +85,12 @@
         <cycleDays>3</cycleDays>
         <batchFish>30</batchFish>
         <feedPerBatch>240</feedPerBatch>
+        <!-- From art/nursery-tank/swim_anim.py: 75 frames at 4 ticks each (15 a second), a 5 s loop. -->
+        <waterTexPath>Things/Spearfishing/Building/HatcheryWater/HatcheryWater</waterTexPath>
+        <waterFrames>75</waterFrames>
+        <ticksPerWaterFrame>4</ticksPerWaterFrame>
+        <waterOffset>(0, 0.4375)</waterOffset>
+        <waterSize>(2, 0.875)</waterSize>
       </li>
     </comps>
     <placeWorkers>

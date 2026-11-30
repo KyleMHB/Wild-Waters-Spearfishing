@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SettingsBlock>
+	<ModSettings Class="Spearfishing.SpearfishingSettings">
+		<diveVisuals>True</diveVisuals>
+		<softSurf>False</softSurf>
+		<simulateMissingWavesFeatures>
+			<li>art drawn over Living Waters' veil</li>
+		</simulateMissingWavesFeatures>
+	</ModSettings>
+</SettingsBlock>

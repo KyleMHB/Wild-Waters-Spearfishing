@@ -1,0 +1,16 @@
+#!/bin/sh
+# Enable once per clone: git config core.hooksPath .githooks
+# The copy lint lives in the Templates repo; set `git config templates.root <path>` if it is not at E:/Coding/Templates.
+set -u
+root=$(git rev-parse --show-toplevel)
+templates=$(git config --get templates.root || echo "E:/Coding/Templates")
+python=$(command -v python || command -v python3)
+status=0
+lint="$templates/tools/copy-lint/copy_lint.py"
+if [ -f "$lint" ]; then
+    "$python" "$lint" --staged || status=1
+else
+    echo "copy lint skipped: $lint not found"
+fi
+"$python" "$root/tools/check_bridges.py" || status=1
+exit $status

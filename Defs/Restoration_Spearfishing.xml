@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- Habitat restoration (fish recovery ticket 03). -->
+  <!-- Load only: habitat restoration's marks before the reef nursery (fish recovery tickets 03 and 08, ADR 0022). Nothing places
+       it any more; it stays so saves holding the old marks load without errors, and each mark becomes a nursery cell when the
+       map finishes loading (MapComponent_FishStock.ConvertOldRestorationMarks). -->
   <DesignationDef>
     <defName>Spearfishing_RestoreSeaFloor</defName>
     <texturePath>Designations/Spearfishing_RestoreSeaFloor</texturePath>
     <targetType>Cell</targetType>
   </DesignationDef>
 
-  <!-- Spearfishing work using Plants: before trips in the work type, so marked floor is restored when a diver could do both. -->
+  <!-- Divers build (ticket 13, ADR 0025): Spearfishing work finishing the reef starter's and the artificial reef's frames once the
+       steel is in, with vanilla's finish-frame driver, ahead of trips in the work type. It scans
+       those two defs' frames only (PotentialWorkThingsGlobal). -->
   <WorkGiverDef>
-    <defName>Spearfishing_RestoreSeaFloor</defName>
-    <label>restore sea floor</label>
-    <giverClass>Spearfishing.WorkGiver_RestoreSeaFloor</giverClass>
+    <defName>Spearfishing_BuildReefFrame</defName>
+    <label>build reef frames</label>
+    <giverClass>Spearfishing.WorkGiver_BuildReefFrame</giverClass>
     <workType>Spearfishing</workType>
-    <verb>restore</verb>
-    <gerund>restoring</gerund>
+    <verb>build</verb>
+    <gerund>building reef frames</gerund>
     <priorityInType>60</priorityInType>
-    <!-- It scans the marked cells, not things. -->
-    <scanThings>false</scanThings>
-    <scanCells>true</scanCells>
+    <scanThings>true</scanThings>
+    <scanCells>false</scanCells>
     <requiredCapacities>
       <li>Manipulation</li>
       <li>Moving</li>
@@ -27,9 +30,9 @@
   </WorkGiverDef>
 
   <JobDef>
-    <defName>Spearfishing_RestoreSeaFloorJob</defName>
-    <driverClass>Spearfishing.JobDriver_RestoreSeaFloor</driverClass>
-    <reportString>restoring the sea floor.</reportString>
+    <defName>Spearfishing_BuildReefFrame</defName>
+    <driverClass>Spearfishing.JobDriver_BuildReefFrame</driverClass>
+    <reportString>building a reef frame.</reportString>
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
 

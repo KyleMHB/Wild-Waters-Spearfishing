@@ -15,6 +15,15 @@ public class CompProperties_Hatchery : CompProperties
     // Feed units (CompRefuelable fuel, 0.05 nutrition each) one batch uses up.
     public float feedPerBatch = 240f;
 
+    // The fish swimming in the tank: a loop of frames of the water alone, drawn over the tank texture each frame. The tank is
+    // printed once into the map mesh; only this piece is drawn in real time. The rectangle (in cells, from the building's
+    // centre) and the frame count come from art/nursery-tank/swim_anim.py, which writes the frames. No path, no fish.
+    public string waterTexPath;
+    public int waterFrames;
+    public int ticksPerWaterFrame = 4;
+    public Vector2 waterOffset;
+    public Vector2 waterSize = Vector2.one;
+
     public CompProperties_Hatchery() => compClass = typeof(CompHatchery);
 }
 
@@ -156,6 +165,26 @@ public class CompHatchery : ThingComp
                 Find.Targeter.BeginTargeting(parms, t => SetTarget(t.Cell));
             },
         };
+    }
+
+    // Game time, so the fish stop when the game is paused and hurry at higher speeds like everything else. Each hatchery
+    // starts at its own point in the loop, so neighbours don't swim in step.
+    public override void PostDraw()
+    {
+        base.PostDraw();
+        if (Props.waterTexPath == null || Props.waterFrames <= 0) return;
+        int frame = (Find.TickManager.TicksGame / Props.ticksPerWaterFrame + parent.thingIDNumber * 17) % Props.waterFrames;
+        Vector3 pos = parent.DrawPos + new Vector3(Props.waterOffset.x, 0f, Props.waterOffset.y);
+        pos.y = AltitudeLayer.BuildingOnTop.AltitudeFor();
+        Graphics.DrawMesh(MeshPool.GridPlane(Props.waterSize), pos, Quaternion.identity, WaterMaterial(frame), 0);
+    }
+
+    private static Material[] waterMaterials;
+
+    private Material WaterMaterial(int frame)
+    {
+        waterMaterials ??= new Material[Props.waterFrames];
+        return waterMaterials[frame] ??= MaterialPool.MatFrom($"{Props.waterTexPath}_{frame:000}", ShaderDatabase.Transparent);
     }
 
     public override void PostDrawExtraSelectionOverlays()

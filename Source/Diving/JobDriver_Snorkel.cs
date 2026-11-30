@@ -26,7 +26,7 @@ public class JobDriver_Snorkel : JobDriver_SeaTrip
 
     public int SessionTicks => sessionTicks;
 
-    private int NextDiveTicks() => DiveRules.FreediveTicksFor(pawn.skills?.GetSkill(SkillDefOf.Melee)?.Level ?? 0);
+    private int NextDiveTicks() => SpearfishingUtility.FreediveTicks(pawn);
 
     protected override int TicksHeldBetweenDives => NextDiveTicks() + DiveRules.FloatTicks;
 

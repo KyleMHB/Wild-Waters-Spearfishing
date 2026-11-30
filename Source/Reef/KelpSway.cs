@@ -46,11 +46,12 @@ internal static class KelpSway
     }
 
     // One copy of a finalized kelp submesh per frame of the swell, sharing its vertices, triangles and colours.
-    internal static Mesh[] BuildFrames(LayerSubMesh subMesh, Map map)
+    // beyond: the reef beyond the map edge, whose terrain gives the depth of cells past it (null: those cells are skipped).
+    internal static Mesh[] BuildFrames(LayerSubMesh subMesh, Map map, EdgeReefLayout beyond = null)
     {
         var verts = subMesh.verts;
         var depthScale = new float[verts.Count];
-        for (int i = 0; i < verts.Count; i++) depthScale[i] = Mathf.Lerp(1f, DeepScale, DeepShare(map, verts[i]));
+        for (int i = 0; i < verts.Count; i++) depthScale[i] = Mathf.Lerp(1f, DeepScale, DeepShare(map, verts[i], beyond));
 
         var frames = new Mesh[Frames];
         var uvs = new Vector3[verts.Count];
@@ -76,9 +77,19 @@ internal static class KelpSway
         return frames;
     }
 
-    internal static void Release(Mesh[] frames)
+    // Animation frames are kept as disabled sub-meshes of their layer, so nothing draws them as static meshes (the layer draws the
+    // current frame itself) and whoever frees the layer's sub-meshes frees them too: RimWorld on a map, Endless Horizon on its
+    // strips, which never calls Dispose.
+    internal static void AttachFrames(SectionLayer layer, Mesh[] frames, Material material)
+    {
+        foreach (var mesh in frames) layer.subMeshes.Add(new LayerSubMesh(mesh, material) { disabled = true });
+    }
+
+    // Removes and destroys frames attached earlier, before the layer clears or rebuilds its sub-meshes.
+    internal static void DetachFrames(SectionLayer layer, Mesh[] frames)
     {
         if (frames == null) return;
+        layer.subMeshes.RemoveAll(sub => System.Array.IndexOf(frames, sub.mesh) >= 0);
         foreach (var mesh in frames) Object.Destroy(mesh);
     }
 
@@ -86,14 +97,21 @@ internal static class KelpSway
     private static float Surge(float a) => (Mathf.Sin(a) + 0.35f * Mathf.Sin(2f * a)) / 1.2f;
 
     // The share of the four cells around a mesh corner that are deep water.
-    private static float DeepShare(Map map, Vector3 corner)
+    private static float DeepShare(Map map, Vector3 corner, EdgeReefLayout beyond)
     {
         int x = Mathf.RoundToInt(corner.x), z = Mathf.RoundToInt(corner.z), deep = 0, any = 0;
         for (int dz = -1; dz <= 0; dz++)
             for (int dx = -1; dx <= 0; dx++)
             {
                 var cell = new IntVec3(x + dx, 0, z + dz);
-                if (!cell.InBounds(map)) continue;
+                if (!cell.InBounds(map))
+                {
+                    var t = beyond?.TerrainAt(cell.x, cell.z) ?? EdgeTerrain.None;
+                    if (t == EdgeTerrain.None) continue;
+                    any++;
+                    if (t == EdgeTerrain.Deep) deep++;
+                    continue;
+                }
                 any++;
                 if (map.terrainGrid.TerrainAt(cell) == TerrainDefOf.WaterOceanDeep) deep++;
             }

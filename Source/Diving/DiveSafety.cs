@@ -11,8 +11,8 @@ public static class DiveSafety
     public enum Exit { None, Tired, Cold }
 
     // Ticks the pawn takes to swim one cell of deep water at their current speed: their own ticks per move (which carries
-    // swim speed while they are in the sea) plus Waves' deep-water cost.
-    public static float TicksPerSwimCell(Pawn pawn) => pawn.TicksPerMoveCardinal + WavesBridge.DeepWaterMoveCost;
+    // swim speed while they are in the sea) plus the deep-water cost Waves gives this pawn.
+    public static float TicksPerSwimCell(Pawn pawn) => pawn.TicksPerMoveCardinal + WavesBridge.DeepWaterMoveCostFor(pawn);
 
     public static float TicksToShore(Pawn pawn, IntVec3 shore) =>
         DiveRules.TicksToShore(pawn.Position.DistanceTo(shore), TicksPerSwimCell(pawn));

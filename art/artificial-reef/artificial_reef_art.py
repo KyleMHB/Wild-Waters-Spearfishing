@@ -12,6 +12,9 @@ days later. Each candidate is a 64x64 RGBA texture (one cell at 64 px per cell),
 
 Usage: python artificial_reef_art.py <out_dir> [--sheet <sheet.png>] [--textures <Textures dir>]
 
+Superseded 2026-11-20: the game's textures are now C2 from reef_redraw_art.py (APPROVAL.md, "Redraw"), so --textures
+would put the old C back; it is kept only to rebuild the history.
+
 --textures writes the approved pick, C with its growth stages (art/artificial-reef/APPROVAL.md), into the mod's texture
 folder: Things/Spearfishing/Building/ArtificialReef/ArtificialReef.png (built), _HalfWay and _NearlyReef. Each is the 256 px
 master, with crust() at 0 / 0.5 / 0.9 for the stages, reduced to 64 px with Lanczos; still greyscale, as the game tints them.

@@ -3,6 +3,7 @@
 	<ModSettings Class="Spearfishing.SpearfishingSettings">
 		<diveVisuals>True</diveVisuals>
 		<softSurf>True</softSurf>
+		<softSurfSwell>True</softSurfSwell>
 		<simulateMissingWavesFeatures>
 			<li>soft surf</li>
 		</simulateMissingWavesFeatures>

@@ -19,7 +19,9 @@ namespace Spearfishing.DevTests;
 //
 // Fish balance ticket 01 (ADR 0013): the fished-down stock of the sea's body of water comes back at the same fraction. A
 // second reload then saves the map the way a save from before ADR 0013 did, with a per-cell "fishDepletion" grid and no
-// body stock; that grid is ignored on load and every body of water starts full.
+// body stock; that grid is ignored on load and every body of water starts full. That save also holds restoration designations
+// and no reef nursery, as saves before fish recovery ticket 08 did; on load each becomes a nursery cell and no designation is
+// left (ADR 0022).
 //
 // Setup: a strip of land beside deep sea, half bare ocean and half deep reef, all zoned except the cells in vanilla's no-zone
 // band along the map edge, which zoning refuses (Kit.Area can reach it). Spearfishing research is done. A
@@ -34,6 +36,7 @@ public class SaveRemovalBatch : Batch
     private const string CaseId = "spearfishing.removal-save-contents";
     private const string ZonesCase = "spearfishing.zones-survive-reload";
     private const string OldSaveCase = "spearfishing.old-depletion-grid-loads-full";
+    private const string OldMarksCase = "spearfishing.old-restoration-marks-become-nursery";
 
     public override string Id => "spearfishing-save-removal";
     public override int SegmentCount => 3;
@@ -42,6 +45,7 @@ public class SaveRemovalBatch : Batch
         new PlannedCase(CaseId, Levels.Mechanical),
         new PlannedCase(ZonesCase, Levels.Mechanical),
         new PlannedCase(OldSaveCase, Levels.Mechanical),
+        new PlannedCase(OldMarksCase, Levels.Mechanical),
     };
 
     // While set, saving writes the map's fish stock as a save from before ADR 0013 did: a fully fished per-cell depletion grid.
@@ -63,6 +67,7 @@ public class SaveRemovalBatch : Batch
         if (index == 2)
         {
             OldGridLoaded(ctx);
+            OldMarksLoaded(ctx);
             yield break;
         }
         if (index == 1)
@@ -71,9 +76,11 @@ public class SaveRemovalBatch : Batch
             if (ctx.Recall("diver") == null)
             {
                 ctx.Begin(OldSaveCase).SetupFailed("the first segment's setup failed");
+                ctx.Begin(OldMarksCase).SetupFailed("the first segment's setup failed");
                 yield break;
             }
             Reloaded(ctx);
+            PlaceOldRestorationMarks(ctx);
             foreach (var w in SaveAsOld(ctx)) yield return w;
             yield break;
         }
@@ -95,12 +102,14 @@ public class SaveRemovalBatch : Batch
             map.terrainGrid.SetTerrain(c, TerrainDefOf.WaterOceanDeep);
             reefGrid.SetReef(c, c.x >= reefFrom);
         }
-        // Fish recovery ticket 03: one restored cell beside the reef, and a restoration mark two cells further out with no reef
-        // or kelp beside it, so it waits and the diver keeps to the trip.
+        // Fish recovery tickets 03 and 08: one restored cell beside the reef, in the reef nursery, and a nursery cell two cells
+        // further out with no reef or kelp beside it, so it waits and the diver keeps to the trip. No designation: the removal
+        // check loads this save to show the nursery adds no error.
         IntVec3 restored = new(reefFrom - 1, 0, area.minZ + 5), marked = new(reefFrom - 3, 0, area.minZ + 5);
-        reefGrid.Restore(restored, FloorMark.Reef);
-        map.designationManager.AddDesignation(new Designation(marked, RestorationDefOf.Spearfishing_RestoreSeaFloor));
-        ctx.Setup($"Developer restored {restored} as reef (restored floor, {reefGrid.HoursToSpread(restored)} h to its spread) and marked {marked} for restoration");
+        reefGrid.Grow(restored, FloorMark.Reef);
+        reefGrid.Nursery.Set(restored, true);
+        reefGrid.Nursery.Set(marked, true);
+        ctx.Setup($"Developer grew {restored} as reef (grown floor) and painted it and {marked} into the reef nursery");
         ctx.Remember("restoredCell", map.cellIndices.CellToIndex(restored).ToString(CultureInfo.InvariantCulture));
         ctx.Remember("markedCell", map.cellIndices.CellToIndex(marked).ToString(CultureInfo.InvariantCulture));
         Find.Selector.ClearSelection();
@@ -108,9 +117,17 @@ public class SaveRemovalBatch : Batch
         var zone = map.zoneManager.ZoneAt(sea[0]) as Zone_Spearfishing;
         // Fish recovery ticket 02, after zoning: an artificial reef a quarter grown and a blueprint for another, on bare floor out of the reef.
         IntVec3 builtReef = new(reefFrom - 5, 0, area.minZ + 3), reefBlueprint = new(reefFrom - 5, 0, area.minZ + 7);
-        var artificial = Kit.Place(ctx, ArtificialReef.Def, builtReef, Rot4.North, null).TryGetComp<CompArtificialReef>();
+        reefGrid.Nursery.Set(builtReef, true);
+        reefGrid.Nursery.Set(reefBlueprint, true);
+        var artificial = Kit.Place(ctx, ArtificialReef.StarterDef, builtReef, Rot4.North, null).TryGetComp<CompArtificialReef>();
         artificial.Advance(artificial.TicksToReef / 4);
-        new Designator_Build(ArtificialReef.Def).DesignateSingleCell(reefBlueprint);
+        // Fish recovery tickets 10 and 12: the built reef starter plans kelp, and the blueprint of another plans kelp too (the planned
+        // kind is saved with the map component, the growth with the building's comp).
+        reefGrid.PlanKind(builtReef, FloorMark.KelpBrown);
+        new Designator_Build(ArtificialReef.StarterDef).DesignateSingleCell(reefBlueprint);
+        reefGrid.PlanKind(reefBlueprint, FloorMark.KelpOlive);
+        ctx.Remember("artificialPlanBuilt", reefGrid.PlannedKind(builtReef).ToString());
+        ctx.Remember("artificialPlanBlueprint", reefGrid.PlannedKind(reefBlueprint).ToString());
         IntVec3 reefFrameCell = new(reefFrom - 5, 0, area.minZ + 5);
         var reefFrame = (Frame)ThingMaker.MakeThing(ArtificialReef.Def.frameDef);
         reefFrame.SetFactionDirect(Faction.OfPlayer);
@@ -118,7 +135,9 @@ public class SaveRemovalBatch : Batch
         var frameSteel = ThingMaker.MakeThing(ThingDefOf.Steel);
         frameSteel.stackCount = 20;
         reefFrame.resourceContainer.TryAdd(frameSteel);
-        ctx.Setup($"Developer spawned an artificial reef frame at {reefFrameCell} holding 20 steel");
+        // Forbidden, so the diver in this case doesn't build the full frame before the save (ticket 13).
+        reefFrame.SetForbidden(true, warnOnFail: false);
+        ctx.Setup($"Developer spawned an artificial reef frame at {reefFrameCell} holding 20 steel, forbidden");
         ctx.Remember("artificialFrameCell", map.cellIndices.CellToIndex(reefFrameCell).ToString(CultureInfo.InvariantCulture));
         ctx.Setup($"Developer grew the artificial reef at {builtReef} to {artificial.TicksGrown} ticks and placed an artificial reef blueprint at {reefBlueprint}");
         ctx.Remember("artificialReefCell", map.cellIndices.CellToIndex(builtReef).ToString(CultureInfo.InvariantCulture));
@@ -250,10 +269,11 @@ public class SaveRemovalBatch : Batch
         int stringerBefore = int.Parse(ctx.Recall("stringer") ?? "-1", CultureInfo.InvariantCulture);
         var restoredCell = map.cellIndices.IndexToCell(int.Parse(ctx.Recall("restoredCell") ?? "0", CultureInfo.InvariantCulture));
         var markedCell = map.cellIndices.IndexToCell(int.Parse(ctx.Recall("markedCell") ?? "0", CultureInfo.InvariantCulture));
-        bool restoredKept = MapComponent_FishStock.Of(map).IsRestored(restoredCell) && MapComponent_FishStock.Of(map).MarkAt(restoredCell) == FloorMark.Reef;
-        bool markKept = map.designationManager.DesignationAt(markedCell, RestorationDefOf.Spearfishing_RestoreSeaFloor) != null;
+        bool restoredKept = MapComponent_FishStock.Of(map).IsGrown(restoredCell) && MapComponent_FishStock.Of(map).MarkAt(restoredCell) == FloorMark.Reef;
+        var nursery = MapComponent_FishStock.Of(map).Nursery;
+        bool markKept = nursery.Count == 4 && nursery[markedCell] && nursery[restoredCell];
         IntVec3 Cell(string key) => map.cellIndices.IndexToCell(int.Parse(ctx.Recall(key) ?? "0", CultureInfo.InvariantCulture));
-        var artificial = Cell("artificialReefCell").GetThingList(map).FirstOrDefault(t => t.def == ArtificialReef.Def)?.TryGetComp<CompArtificialReef>();
+        var artificial = Cell("artificialReefCell").GetThingList(map).FirstOrDefault(t => t.def == ArtificialReef.StarterDef)?.TryGetComp<CompArtificialReef>();
         // Its long tick may have run between remembering and saving, so growth is at least what was remembered.
         bool artificialKept = artificial != null && artificial.TicksGrown >= int.Parse(ctx.Recall("artificialReefTicks") ?? "-1", CultureInfo.InvariantCulture);
         var hatchery = map.listerThings.ThingsOfDef(HatcheryDefOf.Spearfishing_Hatchery).FirstOrDefault(t => t.ThingID == ctx.Recall("hatcheryId"));
@@ -265,7 +285,10 @@ public class SaveRemovalBatch : Batch
         bool hatcheryKept = hatcheryComp != null && Kit.Near(hatcheryComp.Progress, 0.4f, 0.0001f) && Kit.Near(hatcheryFeed, ctx.RecallFloat("hatcheryFeed"), 0.01f) &&
                             hatcheryComp.TargetCell == fryWater;
         bool pailKept = pail != null && pail.Fish == HatcheryDefOf.Spearfishing_Hatchery.GetCompProperties<CompProperties_Hatchery>().batchFish && pail.Target == fryWater;
-        bool blueprintKept = Cell("artificialBlueprintCell").GetThingList(map).Any(t => t is Blueprint && t.def.entityDefToBuild == ArtificialReef.Def);
+        var planFloor = MapComponent_FishStock.Of(map);
+        bool planKept = planFloor.PlannedKind(Cell("artificialReefCell")).ToString() == ctx.Recall("artificialPlanBuilt") && planFloor.PlannedKind(Cell("artificialBlueprintCell")).ToString() == ctx.Recall("artificialPlanBlueprint") &&
+                        planFloor.PlannedKind(Cell("artificialBlueprintCell")) == FloorMark.KelpOlive && planFloor.PlannedKind(Cell("artificialReefCell")).IsKelp() && artificial != null;
+        bool blueprintKept = Cell("artificialBlueprintCell").GetThingList(map).Any(t => t is Blueprint && t.def.entityDefToBuild == ArtificialReef.StarterDef);
         var urchinFloor = MapComponent_FishStock.Of(map);
         string urchinBarren = string.Join(";", urchinFloor.BarrenCells.Select(c => map.cellIndices.CellToIndex(c)).OrderBy(i => i));
         bool urchinsKept = urchinBarren.Length > 0 && urchinBarren == ctx.Recall("urchinBarren") && ThreatEvents.Of(map).IsActive(ThreatKind.Urchins);
@@ -285,7 +308,7 @@ public class SaveRemovalBatch : Batch
         var harness = new Dictionary<string, int>();
         void Count(Dictionary<string, int> into, string key) => into[key] = into.TryGetValue(key, out int n) ? n + 1 : 1;
         string error = null;
-        int zoneManagerModZones = 0, curJobModDefs = 0;
+        int zoneManagerModZones = 0, curJobModDefs = 0, oldMarks = 0;
         if (save != null)
         {
             try
@@ -306,6 +329,8 @@ public class SaveRemovalBatch : Batch
                     if (e.Name.StartsWith("fishBody") || e.Name.StartsWith("reef") || e.Name.StartsWith("predator") ||
                         e.Name is "spearfishingZones" or "spearfishingJobDef" or "threatOutbreaks") Count(classes, e.Name + " (in " + e.ParentNode?.Name + ")");
                     if (e.Name.StartsWith("urchin")) Count(classes, e.Name + " (in " + e.ParentNode?.Name + ")");
+                    // Ticket 08: the nursery replaced restoration designations, so this save must hold none.
+                    if (e.Name == "def" && e.InnerText.Trim() == RestorationDefOf.Spearfishing_RestoreSeaFloor.defName && e.ParentNode?.ParentNode?.Name == "allDesignations") oldMarks++;
                     // The zone manager's own saved list must hold no spearfishing zone, or a save without the mod loses every zone.
                     if (e.Name == "allZones" && e.ParentNode?.Name == "zoneManager")
                         foreach (XmlNode li in e.ChildNodes)
@@ -332,8 +357,10 @@ public class SaveRemovalBatch : Batch
             .Expect("modDefsAsCurrentJob", 0).Observe("modDefsAsCurrentJob", curJobModDefs)
             .Expect("diverJobAfterLoad", "Spearfishing_Spearfish").Observe("diverJobAfterLoad", diver?.CurJobDef?.defName ?? "none")
             .Expect("restoredCellAfterLoad", true).Observe("restoredCellAfterLoad", restoredKept)
-            .Expect("restorationMarkAfterLoad", true).Observe("restorationMarkAfterLoad", markKept)
+            .Expect("reefNurseryAfterLoad", "both cells").Observe("reefNurseryAfterLoad", markKept).Observe("reefNurseryCells", nursery.Count)
+            .Expect("restorationDesignationsInSave", 0).Observe("restorationDesignationsInSave", oldMarks)
             .Expect("artificialReefAfterLoad", true).Observe("artificialReefAfterLoad", artificialKept).Observe("artificialReefTicks", artificial?.TicksGrown ?? -1)
+            .Expect("artificialReefKindAndSeedAfterLoad", true).Observe("artificialReefKindAndSeedAfterLoad", planKept)
             .Expect("artificialReefBlueprintAfterLoad", true).Observe("artificialReefBlueprintAfterLoad", blueprintKept)
             .Expect("artificialReefFrameAfterLoad", "holding 20 steel").Observe("artificialReefFrameAfterLoad", frameKept)
             .Expect("hatcheryAfterLoad", "batch 40%, feed kept, water kept").Observe("hatcheryAfterLoad", hatcheryKept)
@@ -344,15 +371,16 @@ public class SaveRemovalBatch : Batch
             .Expect("urchinBarrenAfterLoad", "same cells, outbreak active").Observe("urchinBarrenAfterLoad", urchinsKept).Observe("urchinBarrenCells", urchinFloor.BarrenCellCount)
             .Evidence("The urchin barren and the outbreak registry are lists in MapComponent_FishStock, and every barren cell keeps its reef or kelp mark in the reef grid, so without the mod they go with the component and the reef is whole. The incident fired through the storyteller: wherever the save names Spearfishing_Urchins (see modDefsInSave), expect one missing-def warning for it without the mod (threat events ticket 02).")
             .Evidence("The hatchery is a vanilla Building with a Spearfishing def and the fry pail a Spearfishing class (FryBatch): without the mod each logs one-time missing-def or missing-class errors on load and is dropped (fish recovery ticket 04).")
-            .Evidence("The artificial reef, its blueprints and frames are vanilla classes with Spearfishing defs: without the mod each logs one missing-def error on load and is dropped (fish recovery ticket 02).")
-            .Evidence("Restoration marks are vanilla cell designations: without the mod each logs one missing-def error on load and the designation manager drops it (fish recovery ticket 03).")
+            .Evidence("The reef starter and the artificial reef, with their blueprints and frames, are vanilla classes with Spearfishing defs: without the mod each logs one missing-def error on load and is dropped (fish recovery tickets 02 and 12).")
+            .Evidence("The planned kind of each artificial reef cell is a pair of lists in MapComponent_FishStock (framePlanCells, framePlanKinds), written only while a cell has a plan, so without the mod they go with the component and add no error beyond the reef's missing defs (fish recovery tickets 10 and 12, ADR 0025).")
+            .Evidence("The reef nursery is a grid saved in MapComponent_FishStock (reefNursery, one bool per cell, nurseryBlueprintCells and nurseryBlueprintIds) and grown floor a list of cell indices (grownCells), so without the mod it goes with the component and adds no error (fish recovery ticket 08, ADR 0022).")
             .Evidence("Reef is the reef grid in MapComponent_FishStock (ADR 0008), so no Spearfishing terrain is saved; spearfishing zones are saved there too (ADR 0009).")
             .Evidence("Load this save without Spearfishing: python tools/removal-check/removal_check.py <save> (docs/review-checklist.md).");
         if (error != null) scope.Evidence("XML parse error: " + error);
         scope.Check(save != null && error == null && zoneManagerModZones == 0 && curJobModDefs == 0 && diver?.CurJobDef?.defName == "Spearfishing_Spearfish" && classes.Count > 0 && defs.Count > 0 && zone != null &&
                     zone.Cells.Count.ToString(CultureInfo.InvariantCulture) == ctx.Recall("zoneCells") &&
                     reef.ToString(CultureInfo.InvariantCulture) == ctx.Recall("reef") && stockKept && stringerBefore >= 1 &&
-                    driver != null && driver.FishOnStringer == stringerBefore && worn == 4 && carried == 3 && restoredKept && markKept && artificialKept && blueprintKept && frameKept && hatcheryKept && pailKept && predatorsKept && urchinsKept,
+                    driver != null && driver.FishOnStringer == stringerBefore && worn == 4 && carried == 3 && restoredKept && markKept && oldMarks == 0 && artificialKept && planKept && blueprintKept && frameKept && hatcheryKept && pailKept && predatorsKept && urchinsKept,
             "the save did not keep the mod's state through a reload with the mod, or could not be read");
 
         // Spearfishing zones load from MapComponent_FishStock, not the zone manager (ADR 0009): both kinds of zone come back
@@ -401,6 +429,54 @@ public class SaveRemovalBatch : Batch
         bool active = ThreatEvents.Of(ctx.Map).IsActive(ThreatKind.InvasivePredators);
         kept = active && saved > 0f && model.PredatorCount >= saved - 0.0001f && model.PredatorCount <= PredatorRules.GrowOneHour(saved, model.PredatorMaximum) + 0.0001f;
         return $"active {active}, count {model.PredatorCount.ToString("R", CultureInfo.InvariantCulture)} of {model.PredatorMaximum}";
+    }
+
+    // Fish recovery ticket 08: the map as a save from before the reef nursery holds it, with restoration designations and no
+    // nursery. The next segment loads it.
+    private static void PlaceOldRestorationMarks(BatchContext ctx)
+    {
+        var map = ctx.Map;
+        var floor = MapComponent_FishStock.Of(map);
+        floor.Nursery.Clear();
+        IntVec3 first = map.cellIndices.IndexToCell(int.Parse(ctx.Recall("markedCell") ?? "0", CultureInfo.InvariantCulture));
+        var cells = new[] { first, first + new IntVec3(0, 0, 2) };
+        foreach (var cell in cells) map.designationManager.AddDesignation(new Designation(cell, RestorationDefOf.Spearfishing_RestoreSeaFloor));
+        ctx.Remember("oldMarkCells", string.Join(";", cells.Select(c => map.cellIndices.CellToIndex(c))));
+        ctx.Setup($"Developer cleared the reef nursery ({floor.Nursery.Count} cells left) and placed {RestorationDefOf.Spearfishing_RestoreSeaFloor.defName} " +
+                  $"designations at {string.Join(", ", cells)}, as restoration marks were saved before ticket 08");
+    }
+
+    private static void OldMarksLoaded(BatchContext ctx)
+    {
+        var map = ctx.Map;
+        var nursery = MapComponent_FishStock.Of(map).Nursery;
+        var cells = (ctx.Recall("oldMarkCells") ?? "").Split(new[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => map.cellIndices.IndexToCell(int.Parse(s, CultureInfo.InvariantCulture))).ToList();
+        string evidence = Path.Combine(GenFilePaths.SaveDataFolderPath, Harness.Settings.EvidenceFolder);
+        var save = Directory.Exists(evidence)
+            ? new DirectoryInfo(evidence).GetFiles("*spearfishing-save-removal-1*", SearchOption.AllDirectories).OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()
+            : null;
+        int marksInSave = 0, nurseryInSave = 0;
+        if (save != null)
+        {
+            var doc = new XmlDocument();
+            doc.Load(save.FullName);
+            foreach (XmlElement e in doc.GetElementsByTagName("*"))
+            {
+                if (e.Name == "def" && e.InnerText.Trim() == RestorationDefOf.Spearfishing_RestoreSeaFloor.defName && e.ParentNode?.ParentNode?.Name == "allDesignations") marksInSave++;
+                if (e.Name == "reefNursery") nurseryInSave++;
+            }
+        }
+        int converted = cells.Count(c => nursery[c]);
+        int marksLeft = map.designationManager.SpawnedDesignationsOfDef(RestorationDefOf.Spearfishing_RestoreSeaFloor).Count();
+        ctx.Begin(OldMarksCase)
+            .Expect("saveFound", true).Expect("designationsInSave", cells.Count).Expect("nurseryInSave", 0)
+            .Expect("markedCellsInNursery", cells.Count).Expect("nurseryCells", cells.Count).Expect("designationsAfterLoad", 0)
+            .Observe("saveFile", save?.FullName ?? "none").Observe("designationsInSave", marksInSave).Observe("nurseryInSave", nurseryInSave)
+            .Observe("markedCellsInNursery", converted).Observe("nurseryCells", nursery.Count).Observe("designationsAfterLoad", marksLeft)
+            .Observe("fishStockManagement", FishStockManagement.On)
+            .Check(save != null && cells.Count > 0 && marksInSave == cells.Count && nurseryInSave == 0 && converted == cells.Count && nursery.Count == cells.Count && marksLeft == 0,
+                "a save holding restoration designations and no nursery did not load with those cells in the nursery and no designations left");
     }
 
     // Saves the map as a save from before ADR 0013: the sea refilled, so no body stock is written, and a fully fished

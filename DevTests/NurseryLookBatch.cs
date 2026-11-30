@@ -13,10 +13,11 @@ using Verse;
 namespace Spearfishing.DevTests;
 
 // Nursery (hatchery) look check: real in-game stills of the deployed hatchery art in a row of vanilla production buildings, so
-// its camera, body, shading and colour can be judged against vanilla. Not a gameplay test and not in run-all: each case passes
-// when its stills were taken.
+// its camera, body, shading and colour can be judged against vanilla. This showcase checks capture, with visual approval left
+// to the author.
 // Candidates: every folder in <evidence root>/nursery-candidates holding Hatchery.png is swapped into the hatchery's material in
-// turn and shot the same way, so new art is seen in the game without touching Textures/. Every still adds a line to
+// turn and shot the same way, so new art is seen in the game without touching Textures/. Matched close crops of the hatchery
+// before, during and after the swaps verify the rendered change. Every still adds a line to
 // nursery-look.jsonl in the run folder with the screen size, pixels per cell and each building's screen rectangle (top-left pixel
 // origin), so captures can be cropped.
 //
@@ -40,8 +41,8 @@ public sealed class NurseryLookBatch : Batch
     public override int SegmentCount => 1;
     public override IReadOnlyList<PlannedCase> Plan { get; } = new[]
     {
-        new PlannedCase("spearfishing.nursery-look-deployed", Levels.Diagnostic),
-        new PlannedCase("spearfishing.nursery-look-candidates", Levels.Diagnostic),
+        new PlannedCase("spearfishing.nursery-look-deployed", Levels.Evidence),
+        new PlannedCase("spearfishing.nursery-look-candidates", Levels.Evidence),
     };
 
     private string dir;
@@ -100,6 +101,7 @@ public sealed class NurseryLookBatch : Batch
         var deployed = materials[0].mainTexture;
         void Swap(Texture texture) { foreach (var m in materials) m.mainTexture = texture; }
         Action restoreShadows = null;
+        Texture2D comparisonTexture = null;
         try
         {
             Find.PlaySettings.showZones = false;
@@ -117,53 +119,87 @@ public sealed class NurseryLookBatch : Batch
                 .Check(taken.Count >= Expected && missing.Count == 0, $"only {taken.Count} of {Expected} stills taken, or vanilla defs missing: {string.Join(", ", missing)}"); // not translated
 
             string root = Path.Combine(TestRunner.EvidenceRoot, "nursery-candidates"); // not translated
-            var rounds = new List<string>();
+            var candidates = Directory.Exists(root)
+                ? Directory.GetDirectories(root).OrderBy(folder => folder)
+                    .Select(folder => Path.Combine(folder, "Hatchery.png")).Where(File.Exists).ToArray() // not translated
+                : Array.Empty<string>();
+            var review = ctx.Begin("spearfishing.nursery-look-candidates").Observe("folder", root); // not translated
+            if (candidates.Length == 0)
+            {
+                review.NotApplicable("no candidate Hatchery.png files supplied"); // not translated
+                yield break;
+            }
+
+            // Decode the baseline the same way as the candidates so texture import alone cannot register as a swap.
+            string deployedPath = Path.Combine(hatcheryDef.modContentPack.RootDir, "Textures", hatcheryDef.graphicData.texPath + ".png"); // not translated
+            comparisonTexture = Load(deployedPath);
+            if (comparisonTexture == null)
+            {
+                review.Fail($"could not decode the deployed comparison texture at {deployedPath}"); // not translated
+                yield break;
+            }
+
             // Candidates are shown with no shadowData, as the deployed F4 has none (nor has vanilla's biofuel refinery); C2's
             // 1.8x1.8 shadow box showed through open ground as a dark square.
             var shadowField = AccessTools.Field(typeof(Graphic), "cachedShadowGraphicInt"); // not translated
             var graphics = placed.Where(p => p.thing.def == hatcheryDef).Select(p => p.thing.Graphic).Append(hatcheryDef.graphic).Distinct().ToList();
             var shadowData = hatcheryDef.graphicData.shadowData;
             var shadows = graphics.Select(g => shadowField.GetValue(g)).ToList();
-            if (Directory.Exists(root) && Directory.GetDirectories(root).Length > 0)
-            {
-                hatcheryDef.graphicData.shadowData = null;
-                foreach (var g in graphics) shadowField.SetValue(g, null);
-                // The map mesh prints buildings from the static texture atlas, so a swapped mainTexture never shows. For the
-                // candidate rounds only, the hatchery's texture is kept out of the atlas and the map reprinted, so it draws from
-                // its own material; the deployed round above is shot through the atlas, as players see it.
-                Unpacked = deployed as Texture2D;
-                harmony.Patch(AccessTools.FirstMethod(typeof(GlobalTextureAtlasManager), m => m.Name == nameof(GlobalTextureAtlasManager.TryGetStaticTile)),
-                    prefix: new HarmonyMethod(typeof(NurseryLookBatch), nameof(SkipAtlas)));
-                map.mapDrawer.RegenerateEverythingNow();
-                ctx.Setup("Developer turned off the hatchery's shadow box, kept its texture out of the static texture atlas and regenerated the map mesh for the candidate rounds"); // not translated
-            }
             restoreShadows = () =>
             {
                 hatcheryDef.graphicData.shadowData = shadowData;
                 for (int i = 0; i < graphics.Count; i++) shadowField.SetValue(graphics[i], shadows[i]);
             };
-            if (Directory.Exists(root))
-                foreach (string folder in Directory.GetDirectories(root).OrderBy(f => f))
+            hatcheryDef.graphicData.shadowData = null;
+            foreach (var graphic in graphics) shadowField.SetValue(graphic, null);
+
+            // Graphic caches the replacement material before TryGetStaticTile, so bypass the replacement for these materials at its entry point.
+            unpackedMaterials = new HashSet<Material>(materials);
+            harmony.Patch(AccessTools.Method(typeof(Graphic), nameof(Graphic.TryGetTextureAtlasReplacementInfo)),
+                prefix: new HarmonyMethod(typeof(NurseryLookBatch), nameof(SkipAtlas)));
+            Swap(comparisonTexture);
+            map.mapDrawer.RegenerateEverythingNow();
+            ctx.Setup("Developer reprinted the hatcheries without their atlas replacement materials"); // not translated
+
+            Color[] baseline = null, restored = null;
+            var controls = new List<string>();
+            foreach (var wait in Close("control-before-close", controls, crop => baseline = crop)) yield return wait; // not translated
+
+            foreach (string path in candidates)
+            {
+                string key = Path.GetFileName(Path.GetDirectoryName(path));
+                var texture = Load(path);
+                if (!review.Step(texture != null, $"{key}: candidate PNG decoded")) continue; // not translated
+                try
                 {
-                    var texture = Load(Path.Combine(folder, "Hatchery.png")); // not translated
-                    if (texture == null) continue;
                     Swap(texture);
-                    string key = Path.GetFileName(folder);
                     var shots = new List<string>();
-                    foreach (var w in Round(key, shots)) yield return w;
-                    rounds.Add($"{key} ({shots.Count})");
-                    Swap(deployed);
+                    Color[] crop = null;
+                    foreach (var wait in Round($"candidate-{key}", shots, pixels => crop = pixels)) yield return wait; // not translated
+                    review.Step(shots.Count == Expected, $"{key}: all {Expected} stills captured"); // not translated
+                    review.Step(baseline != null && crop != null && VisibleChange(baseline, crop),
+                        $"{key}: candidate visibly changed the hatchery crop"); // not translated
                 }
-            ctx.Begin("spearfishing.nursery-look-candidates").Observe("folder", root).Observe("rounds", rounds.Count == 0 ? "none" : string.Join(", ", rounds))
-                .Check(rounds.All(r => !r.EndsWith("(0)")), "a candidate round took no stills"); // not translated
+                finally
+                {
+                    Swap(comparisonTexture);
+                    UnityEngine.Object.Destroy(texture);
+                }
+            }
+
+            foreach (var wait in Close("control-after-close", controls, crop => restored = crop)) yield return wait; // not translated
+            review.Step(baseline != null && restored != null && baseline.SequenceEqual(restored),
+                "the restored hatchery crop matched the comparison baseline"); // not translated
+            review.Conclude();
         }
         finally
         {
             Swap(deployed);
+            if (comparisonTexture != null) UnityEngine.Object.Destroy(comparisonTexture);
             restoreShadows?.Invoke();
             PromoCamera.Stop();
             harmony.UnpatchAll(harmony.Id);
-            Unpacked = null;
+            unpackedMaterials = null;
             Find.PlaySettings.showZones = showZones;
             foreach (var (_, thing) in placed)
                 if (!thing.Destroyed) thing.Destroy(DestroyMode.Vanish);
@@ -172,11 +208,14 @@ public sealed class NurseryLookBatch : Batch
         }
     }
 
-    private static Texture2D Unpacked;
+    private static HashSet<Material> unpackedMaterials;
 
-    private static bool SkipAtlas(object[] __args, ref bool __result)
+    private static bool SkipAtlas(Material __0, ref Material material, ref Vector2[] uvs, ref Color32 vertexColor, ref bool __result)
     {
-        if (Unpacked == null || !__args.Any(a => ReferenceEquals(a, Unpacked))) return true;
+        if (unpackedMaterials?.Contains(__0) != true) return true;
+        material = __0;
+        uvs = null;
+        vertexColor = new Color32(255, 255, 255, 255);
         __result = false;
         return false;
     }
@@ -196,7 +235,11 @@ public sealed class NurseryLookBatch : Batch
     {
         if (!File.Exists(path)) return null;
         var texture = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = path };
-        texture.LoadImage(File.ReadAllBytes(path));
+        if (!texture.LoadImage(File.ReadAllBytes(path)))
+        {
+            UnityEngine.Object.Destroy(texture);
+            return null;
+        }
         texture.wrapMode = TextureWrapMode.Clamp;
         texture.Apply(true, false);
         return texture;
@@ -206,17 +249,22 @@ public sealed class NurseryLookBatch : Batch
 
     // The whole layout at normal zoom, then the soil row's west end (the hatchery beside the refinery and dispenser) at normal
     // zoom and at the closest zoom.
-    private IEnumerable<Wait> Round(string key, List<string> taken)
+    private IEnumerable<Wait> Round(string key, List<string> taken, Action<Color[]> readCrop = null)
     {
         float normal = Screen.height / (2f * NormalPxPerCell);
         foreach (var w in Shoot($"{key}-overview", area.CenterVector3, Mathf.Max(area.Height / 2f + 1f, (area.Width / 2f + 1f) / Find.Camera.aspect), taken)) yield return w;
         var west = new Vector3(area.minX + 9f, 0f, area.minZ + RowZ + 1f + RowSpacing / 2f);
         foreach (var w in Shoot($"{key}-normal", west, normal, taken)) yield return w;
-        var hatchery = placed[0].thing.DrawPos;
-        foreach (var w in Shoot($"{key}-close", new Vector3(hatchery.x + 2f, 0f, hatchery.z), Find.CameraDriver.config.sizeRange.min, taken)) yield return w;
+        foreach (var w in Close($"{key}-close", taken, readCrop)) yield return w;
     }
 
-    private IEnumerable<Wait> Shoot(string name, Vector3 centre, float size, List<string> taken)
+    private IEnumerable<Wait> Close(string name, List<string> taken, Action<Color[]> readCrop)
+    {
+        var hatchery = placed[0].thing.DrawPos;
+        return Shoot(name, new Vector3(hatchery.x + 2f, 0f, hatchery.z), Find.CameraDriver.config.sizeRange.min, taken, readCrop);
+    }
+
+    private IEnumerable<Wait> Shoot(string name, Vector3 centre, float size, List<string> taken, Action<Color[]> readCrop = null)
     {
         PromoCamera.Stop();
         Find.CameraDriver.SetRootPosAndSize(centre, Mathf.Max(size, Find.CameraDriver.config.sizeRange.min));
@@ -240,7 +288,42 @@ public sealed class NurseryLookBatch : Batch
         long last = -1;
         int i = 0;
         for (; i < 600 && !Written(path, ref last); i++) yield return Wait.Frames(2);
-        if (i < 600) taken.Add(name);
+        if (i == 600) yield break;
+        taken.Add(name);
+        if (readCrop != null) readCrop(ReadHatcheryCrop(path, cam, placed[0].thing.OccupiedRect()));
+    }
+
+    private static Color[] ReadHatcheryCrop(string path, Camera cam, CellRect rect)
+    {
+        // Texture pixels and camera coordinates both start at the bottom left.
+        var min = cam.WorldToScreenPoint(new Vector3(rect.minX, 0f, rect.minZ));
+        var max = cam.WorldToScreenPoint(new Vector3(rect.maxX + 1, 0f, rect.maxZ + 1));
+        var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        try
+        {
+            if (!texture.LoadImage(File.ReadAllBytes(path))) return null;
+            int left = Mathf.Clamp(Mathf.CeilToInt(min.x), 0, texture.width);
+            int right = Mathf.Clamp(Mathf.FloorToInt(max.x), 0, texture.width);
+            int bottom = Mathf.Clamp(Mathf.CeilToInt(min.y), 0, texture.height);
+            int top = Mathf.Clamp(Mathf.FloorToInt(max.y), 0, texture.height);
+            return right > left && top > bottom ? texture.GetPixels(left, bottom, right - left, top - bottom) : null;
+        }
+        finally { UnityEngine.Object.Destroy(texture); }
+    }
+
+    // Ignore isolated pixels and near-identical colour changes that do not show a visible swap.
+    private static bool VisibleChange(Color[] baseline, Color[] candidate)
+    {
+        if (baseline.Length != candidate.Length) return false;
+        const float ColourDelta = 8f / 255f;
+        int changed = 0;
+        for (int i = 0; i < baseline.Length; i++)
+        {
+            var delta = baseline[i] - candidate[i];
+            if (Mathf.Abs(delta.r) >= ColourDelta || Mathf.Abs(delta.g) >= ColourDelta || Mathf.Abs(delta.b) >= ColourDelta)
+                changed++;
+        }
+        return changed * 100 >= baseline.Length;
     }
 
     private static bool Written(string path, ref long last)

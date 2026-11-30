@@ -72,7 +72,14 @@ public class JobDriver_CullUrchins : JobDriver
         Toil work = ToilMaker.MakeToil("CullUrchins");
         work.defaultCompleteMode = ToilCompleteMode.Delay;
         work.defaultDuration = WorkTicks;
-        work.tickAction = () => pawn.skills?.Learn(SkillDefOf.Melee, XpPerTick);
+        // A crack as the work starts, then one every CullInterval ticks (ticket 45).
+        int workTicks = 0;
+        work.initAction = () => workTicks = 0;
+        work.tickAction = () =>
+        {
+            pawn.skills?.Learn(SkillDefOf.Melee, XpPerTick);
+            if (workTicks++ % EventSounds.CullInterval == 0) EventSounds.Cull(pawn);
+        };
         work.WithProgressBarToilDelay(TargetIndex.A);
         yield return work;
 

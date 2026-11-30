@@ -1,6 +1,6 @@
 """Spearfishing adapter for the sibling RimWorldDevTests launcher.
 
-Batch groups for the test tiers (AGENTS.md, "Test tiers"), on top of the launcher's own commands:
+Batch groups for the test tiers (TESTING.md, "Test tiers"), on top of the launcher's own commands:
 
   run fast [--seed N] ...    the fast batches, in one launch of the default mod set
   run compat [--seed N] ...  each compat batch once under its own --mods, then a coverage summary
@@ -27,12 +27,14 @@ CONFIG = ROOT / "DevTests" / "devtests.json"
 FAST = ["spearfishing-zone", "spearfishing-reef", "spearfishing-fins", "spearfishing-trip", "spearfishing-catch-rate",
         "spearfishing-exits", "spearfishing-wide-zone", "spearfishing-gear", "spearfishing-buoy", "spearfishing-wetsuit",
         "spearfishing-hygiene", "spearfishing-recreation", "spearfishing-freshwater", "spearfishing-save-removal",
-        "spearfishing-shark"]
+        "spearfishing-shark", "spearfishing-horizon"]
 # Each compat batch and the mod set it needs. None is mapped in devtests.json's batchModSets: run-all loads the union of every
 # mapped set, so Odyssey would change every batch's fish and the waves-no-* settings would clash (ticket 39's Comments).
 COMPAT = [("spearfishing-odyssey", "odyssey"), ("spearfishing-hygiene", "dbh"), ("spearfishing-living-waters", "living-waters"),
+          ("spearfishing-genes", "biotech"), ("spearfishing-horizon", "endless-horizon"),
           ("spearfishing-waves-no-sea", "waves-no-sea"), ("spearfishing-waves-no-swimming-setting", "waves-no-swimming-setting"),
-          ("spearfishing-waves-no-hooks", "waves-no-hooks"), ("spearfishing-waves-no-api", "waves-no-api")]
+          ("spearfishing-waves-no-hooks", "waves-no-hooks"), ("spearfishing-waves-no-api", "waves-no-api"),
+          ("spearfishing-waves-no-surf", "waves-no-surf"), ("spearfishing-waves-old-living-waters", "waves-old-living-waters")]
 SEAM_TIMEOUT = "3600"
 RUN_LINE = re.compile(r"^Run (\S+): evidence (.+)$")
 

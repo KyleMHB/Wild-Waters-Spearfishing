@@ -8,7 +8,7 @@
     <labelShort>spearfish</labelShort>
     <pawnLabel>Spearfisher</pawnLabel>
     <gerundLabel>spearfishing</gerundLabel>
-    <description>Swim out to spearfishing zones with a spear, dive for fish and bring the catch ashore. With fish stock management on, also restore marked sea floor and cull urchins.</description>
+    <description>Swim out to spearfishing zones with a spear, dive for fish and bring the catch ashore. With fish stock management on, also build reef starters and frames and cull urchins.</description>
     <verb>Spearfish</verb>
     <naturalPriority>940</naturalPriority>
     <disabledForSlaves>true</disabledForSlaves>

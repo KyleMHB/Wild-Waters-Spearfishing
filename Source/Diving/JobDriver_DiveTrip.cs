@@ -62,14 +62,17 @@ public abstract class JobDriver_DiveTrip : JobDriver_SeaTrip
     }
 
     // A whole dive at the diver's skill and gear.
-    private int FullDiveTicks() => DiveRules.DiveTicksFor(SpearfishingUtility.DiveSkillLevel(pawn), DiveSuccess());
+    private int FullDiveTicks() => DiveRules.DiveTicksFor(SpearfishingUtility.DiveSkillLevel(pawn), DiveSuccess(), BreathHold());
+
+    // Breath hold (diving genes ticket 05) lengthens every dive with dive success.
+    private float BreathHold() => SpearfishingUtility.BreathHold(pawn);
 
     // Between dives a diver is committed only to the shortest dive and its surface (ticket 25): a longer dive is cut to the
     // Rest left when it starts, so skill never asks for more Rest than a novice needs.
     // The dive begins as the swim out ends, so the dive visuals turn the pawn face down before it arrives (ticket 33).
     protected override bool DivesOnArrival => true;
 
-    protected override int TicksHeldBetweenDives => DiveRules.DiveCycleTicks(DiveRules.ShortestDiveTicks(DiveSuccess()), SurfaceRestFactor());
+    protected override int TicksHeldBetweenDives => DiveRules.DiveCycleTicks(DiveRules.ShortestDiveTicks(DiveSuccess(), BreathHold()), SurfaceRestFactor());
 
     protected override int SurfaceTicksAfterDive => DiveRules.SurfaceTicksAfter(diveToil?.defaultDuration ?? 0, SurfaceRestFactor());
 
@@ -81,6 +84,8 @@ public abstract class JobDriver_DiveTrip : JobDriver_SeaTrip
         this.FailOn(() => SpearfishingUtility.Spear(pawn) == null);
         // Drafted, interrupted or failed: the catch is not lost.
         AddFinishAction(_ => ReleaseStringer());
+        // The stringer drawn on the diver while it holds fish (readability ticket 01). Cosmetic only; again on load.
+        StringerDraw.Register(this);
         foreach (Toil toil in base.MakeNewToils()) yield return toil;
     }
 
@@ -116,7 +121,7 @@ public abstract class JobDriver_DiveTrip : JobDriver_SeaTrip
             pawn.pather.StopDead();
             ticksUnder = 0;
             // Checked as the shortest dive first: a diver without the Rest or warmth even for that heads home instead.
-            int shortest = DiveRules.ShortestDiveTicks(DiveSuccess());
+            int shortest = DiveRules.ShortestDiveTicks(DiveSuccess(), BreathHold());
             toil.defaultDuration = shortest;
             ticksLeftThisToil = shortest;
             if (TimeToHeadHome())

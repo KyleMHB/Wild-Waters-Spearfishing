@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -7,15 +8,13 @@ namespace Spearfishing;
 
 public class CompProperties_ArtificialReef : CompProperties
 {
-    // About a season (spec story 9).
-    public float daysToReef = 15f;
-
     public CompProperties_ArtificialReef() => compClass = typeof(CompArtificialReef);
 }
 
-// A built artificial reef growing into reef: it counts the ticks it has grown while fish stock management is on, and when they
-// reach daysToReef it marks its cell as reef through the reef grid (so its water's reef count and regrowth follow, ADR 0016)
-// and removes itself. With management off the count waits; on again it carries on (ADR 0015 revised).
+// A built reef starter or artificial reef growing into its planned kind (reef or kelp, MapComponent_FishStock.PlannedKind): it
+// counts the ticks it has grown while fish stock management is on, and when they reach the growth time (NurserySettings, ticket 14) it marks its cell through the
+// reef grid (so its water's reef count and regrowth follow, ADR 0016) and removes itself. With management off the count waits;
+// on again it carries on (ADR 0015 revised).
 //
 // The frame is printed under the water, at Waves' sea-life render queue like the reef overlay, in three stages of growth
 // (art/artificial-reef/APPROVAL.md): built for the first third, half way for the second, nearly reef for the last. The def's
@@ -26,7 +25,8 @@ public class CompArtificialReef : ThingComp
 
     public CompProperties_ArtificialReef Props => (CompProperties_ArtificialReef)props;
 
-    public int TicksToReef => Mathf.RoundToInt(Props.daysToReef * GenDate.TicksPerDay);
+    // Read live from the settings, so a growing starter or frame is measured against a new target at once (ticket 14).
+    public int TicksToReef => NurserySettings.DaysFor(parent.def) * GenDate.TicksPerDay;
 
     public int TicksGrown => ticksGrown;
 
@@ -35,13 +35,20 @@ public class CompArtificialReef : ThingComp
     // 0 built, 1 half way, 2 nearly reef.
     public int Stage => Progress < 1f / 3f ? 0 : Progress < 2f / 3f ? 1 : 2;
 
+    // Sinking into place (ticket 45); not when a save loads.
+    public override void PostSpawnSetup(bool respawningAfterLoad)
+    {
+        base.PostSpawnSetup(respawningAfterLoad);
+        if (!respawningAfterLoad) EventSounds.ReefSettle(parent.Map, parent.Position);
+    }
+
     public override void CompTickLong()
     {
         if (FishStockManagement.On) Advance(GenTicks.TickLongInterval);
     }
 
     // Grows the reef by `ticks`; the long tick calls this every 2000 ticks while management is on. Developer tests call it to
-    // pass most of the 15 days at once.
+    // pass most of the growth time at once.
     public void Advance(int ticks)
     {
         if (!parent.Spawned || ticks <= 0) return;
@@ -52,17 +59,20 @@ public class CompArtificialReef : ThingComp
             TurnToReef();
             return;
         }
-        if (Stage != stageBefore) parent.Map.mapDrawer.MapMeshDirty(parent.Position, (ulong)MapMeshFlagDefOf.Things);
+        if (Stage == stageBefore) return;
+        parent.Map.mapDrawer.MapMeshDirty(parent.Position, (ulong)MapMeshFlagDefOf.Things);
+        EventSounds.ReefSettle(parent.Map, parent.Position);
     }
 
-    // The reef grid takes the mark first, then the frame goes with nothing left behind: no steel back and no rubble. A cell that
-    // has meanwhile become kelp or reef (habitat restoration) keeps its mark.
+    // The reef grid takes the planned kind first (a nursery cell joins restored floor), then the frame goes with nothing left
+    // behind: no steel back and no rubble. A cell that has meanwhile become kelp or reef keeps its mark.
     private void TurnToReef()
     {
         Map map = parent.Map;
         IntVec3 cell = parent.Position;
-        var floor = MapComponent_FishStock.Of(map);
-        if (floor.MarkAt(cell) == FloorMark.Bare) floor.SetMark(cell, FloorMark.Reef);
+        MapComponent_FishStock.Of(map).FrameFinished(cell);
+        // Becoming reef is its last stage of growth.
+        EventSounds.ReefSettle(map, cell);
         parent.Destroy(DestroyMode.Vanish);
     }
 
@@ -74,9 +84,10 @@ public class CompArtificialReef : ThingComp
 
     public override string CompInspectStringExtra()
     {
-        if (!FishStockManagement.On) return "Spearfishing_ArtificialReefPaused".Translate();
+        string kind = FrameKind.Label(MapComponent_FishStock.Of(parent.Map).PlannedKind(parent.Position));
+        if (!FishStockManagement.On) return "Spearfishing_ArtificialReefPaused".Translate(kind);
         float daysLeft = (TicksToReef - ticksGrown) / (float)GenDate.TicksPerDay;
-        return "Spearfishing_ArtificialReefGrowing".Translate(Progress.ToStringPercent(), daysLeft.ToString("0.#"));
+        return "Spearfishing_ArtificialReefGrowing".Translate(kind, Progress.ToStringPercent(), daysLeft.ToString("0.#"));
     }
 
     // ---- Drawing ----------------------------------------------------------------------------------------------------------

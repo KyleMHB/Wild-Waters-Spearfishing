@@ -8,12 +8,13 @@
       <li>Spearfishing.Designator_ZoneAdd_Spearfishing</li>
     </value>
   </Operation>
-  <!-- Habitat restoration's mark in the Orders menu, after smoothing (fish recovery ticket 03). -->
+  <!-- The reef nursery's tools in the Orders menu, after smoothing (fish recovery tickets 03 and 08). -->
   <Operation Class="PatchOperationInsert">
     <xpath>Defs/DesignationCategoryDef[defName="Orders"]/specialDesignatorClasses/li[text()="Designator_SmoothSurface"]</xpath>
     <order>Append</order>
     <value>
-      <li>Spearfishing.Designator_RestoreSeaFloor</li>
+      <li>Spearfishing.Designator_ReefNurseryExpand</li>
+      <li>Spearfishing.Designator_ReefNurseryClear</li>
     </value>
   </Operation>
 </Patch>

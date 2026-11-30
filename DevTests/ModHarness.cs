@@ -22,7 +22,7 @@ public sealed class ModHarness : HarnessSettings
 
     private static IEnumerable<Batch> Batches() => new Batch[] { new ZoneBatch(), new ReefBatch(), new FinsBatch(), new TripBatch(), new CatchRateBatch(), new ReefGenBatch(), new OdysseyBatch(), new ExitsBatch(), new WideZoneBatch(), new VisualsBatch(), new VisualsSlowBatch(), new GearBatch(), new BuoyBatch(), new WetsuitBatch(), new HygieneBatch(), new RecreationBatch(), new FreshwaterBatch(), new PerformanceBatch(), new SaveRemovalBatch(), new SoundsBatch(), new SharkBatch(), new RestorationBatch(), new HatcheryBatch(), new ArtificialReefBatch(), new ThreatsBatch(), new PredatorsBatch(), new SurfBatch(),
         // Each runs only under its own mod set (--mods), whose settings simulate missing Waves targets, so none is in run-all.
-        new WavesNoSeaBatch(), new WavesNoSwimmingSettingBatch(), new WavesNoHooksBatch(), new WavesNoApiBatch(), new WavesNoSurfBatch(),
+        new WavesNoSeaBatch(), new WavesNoSwimmingSettingBatch(), new WavesNoHooksBatch(), new WavesNoApiBatch(), new WavesNoSurfBatch(), new WavesOldLivingWatersBatch(),
         // Needs Living Waters loaded (--mods living-waters).
         new LivingWatersBatch(),
         // Horizon-edge ticket 01: its Endless Horizon cases run with --mods endless-horizon, its case without it in run-all.

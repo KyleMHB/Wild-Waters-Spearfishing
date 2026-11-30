@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- On a pawn (diving genes ticket 05): how long a diver can hold their breath, as a multiplier on each spearfishing dive
+       and snorkeling freedive (DiveRules.DiveTicksFor and FreediveTicksFor), multiplied in with dive success. Neutral at 100%
+       and hidden there. In the base folder, not Mods/Biotech, so other mods' traits, hediffs or gear can raise it; the enlarged
+       spleen gene adds +50%. DiveSafety still cuts a dive short to the Rest and warmth left for the swim home. -->
+  <StatDef>
+    <defName>Spearfishing_BreathHold</defName>
+    <label>breath hold</label>
+    <description>How long this person can hold their breath under the water, compared with usual. Each spearfishing dive and snorkeling freedive lasts this much longer, though a diver still comes up early to keep enough Rest and warmth for the swim home.</description>
+    <category>BasicsPawn</category>
+    <defaultBaseValue>1</defaultBaseValue>
+    <minValue>0.1</minValue>
+    <hideAtValue>1</hideAtValue>
+    <toStringStyle>PercentZero</toStringStyle>
+    <showOnAnimals>false</showOnAnimals>
+    <showOnMechanoids>false</showOnMechanoids>
+    <displayPriorityInCategory>2484</displayPriorityInCategory>
+  </StatDef>
+</Defs>

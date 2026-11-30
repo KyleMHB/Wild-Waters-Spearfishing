@@ -2,6 +2,71 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 2026-11-30
+
+Version 0.2.0, released on a new Workshop page. It includes every change since 0.1.0.
+
+### Changed
+
+- **Soft surf** is now on by default. If you never changed the setting, it turns on after this update. On a Waves version it hasn't been tested with, it still stays off until you tick it.
+- The open-sea swell is now its own **Swell** option under Soft surf, off by default. It shows in the settings only while Soft surf is ticked. With it off, soft surf draws the see-through veil, foam and rollers only.
+- Soft surf is now tested on Waves 1.5.1, so it applies there without ticking it again.
+
+## 2026-11-26
+
+### Changed
+
+- Soft surf now reads the shore from Waves' public shore layout, so it needs Waves 1.5.0 or later. On an older Waves soft surf stays off, with one log warning, and the rest of the mod works as before.
+
+## 2026-11-23
+
+### Changed
+
+- Redrew the **Restore sea floor** icon and designation mark as flat coral and kelp symbols.
+- Redrew the **hatchery** as a round fish tank. Fish swim slowly round the feeder in the middle, some near the surface and some deeper down. They stop when the game is paused.
+
+## 2026-11-22
+
+### Added
+
+- With Biotech, added three diving genes in a new Diving gene category, each with its own icon in vanilla's gene style. They come in genepacks for your own xenotypes. Without Biotech none of them loads.
+  - **Nictitating membrane.** Complexity 1, metabolism −1, drawn as an eye above waves. A carrier sees fish under water as well as through a glass mask, for +20% dive success with no gear. It doesn't add to a mask, so a low-volume mask takes a carrier to 135%, the same as anyone wearing one.
+  - **Gills.** Complexity 2, metabolism −2, drawn as gill arches. A gilled diver rests 40% less at the surface between spear dives, as with a rebreather, so they make more dives in an hour. It adds to a snorkel or rebreather, down to the shortest rest of 25%. Snorkeling is unchanged.
+  - **Enlarged spleen.** Complexity 1, metabolism −1, drawn as a spleen with rising air bubbles. It gives +50% breath hold, so dives and freedives last half as long again.
+- Added the **breath hold** stat, which loads with or without Biotech. It makes each spearfishing dive and snorkeling freedive last longer, and other mods can raise it. It shows on a pawn only when it isn't 100%. A diver who holds their breath longer still comes up early enough to keep the Rest and warmth for the swim home.
+- With Endless Horizon on RimWorld 1.7, added reef and kelp past the map edge, and soft surf there too while it's on. Patches that reach the edge continue across it, and the sea floor further out gets reef and kelp by the map's own rules, the same on every load. It uses Endless Horizon's public API, so it needs Endless Horizon 1.0.0.4 or later. On an older version, or after an error, everything stops at the map edge as before, with one log warning.
+
+### Changed
+
+- Raised the required RimWorld: Waves version to 1.3.3. On lakes and rivers, the dive shadow and fish draw over Living Waters' murky veil only on Living Waters 1.4.2 or later.
+- The spearfishing zone tool and the zone's **Expand zone** button have their own icon, a fish across a spear, in place of vanilla's growing-zone plant.
+- New spearfishing zones are tinted in faint blues and teals instead of vanilla's fishing-zone oranges, which looked green over the water.
+
+### Fixed
+
+- Divers with webbed phalanges now plan their swim home at their real speed. Waves lets them cross deep water faster, but dive trips planned for the normal pace, so they turned back early and caught less.
+
+## 2026-11-21
+
+### Added
+
+- Added the **Soft surf** setting, off by default. Ticked, it hides Waves' own sea surf and draws a softer one: a see-through veil that the reef, kelp, fish and divers show through, gentle swell on the open sea, foam just behind each breaking wave, and rollers that slow and bunch up as they reach the beach. Lakes and rivers keep Living Waters' look. The setting takes effect at once in a running game. It changes nothing in Waves' files, so with it off Waves looks exactly as it ships.
+- Added fallbacks that bring back Waves' own surf when soft surf can't safely run. On a Waves version soft surf hasn't been tested with, it stays off and the setting names that version. Ticking it there turns it on for that Waves version only. If soft surf runs into a problem during play, it turns itself off for the session, shows one message, and tries again the next time the game starts. If Waves lacks something soft surf needs, the setting is greyed out with the reason.
+- Added a stringer on divers carrying catch. It hangs at the hip on land and trails beside a swimmer in the water, with more fish on it as it fills. It stays on the way home until the diver drops the catch, and the **Dive visuals** setting doesn't hide it.
+- Added a catch animation under the water. The speared fish rides on the spear tip ahead of the dive shadow until the diver comes up, then flips over at the surface. It looks like the dive shadow and the other fish, and fades with depth the same way.
+
+### Changed
+
+- Changed the dive shadow and fish over deep lakes and rivers to fade less, so they stay visible over deep fresh water. With Living Waters they now draw over its lake ripples, gusts and sun glints, which used to hide them. The sea looks the same as before.
+- Changed the dive shadow to turn about the middle of the body instead of pivoting on its head, and to roll round slowly when the diver is nearly still.
+
+## 2026-11-20
+
+### Changed
+
+- Redrew the hatchery to sit with vanilla's production buildings: an open steel tank of water and fry beside a pump and feed cabinet, seen from the same angle as the biofuel refinery, with no base plate and no square shadow under it.
+- Redrew the artificial reef with clean, even steel bars and plain shading, in its built, half way and nearly reef stages. As it grows, the frame now darkens evenly toward the reef instead of breaking into blotches.
+
 ## 2026-11-18
 
 ### Added

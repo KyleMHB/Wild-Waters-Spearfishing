@@ -14,7 +14,7 @@ RimWorld: Waves fills the water with fish you can watch but never catch. Spearfi
 [list]
 [*]A full sea regrows about 60 fish a day, enough for about seven colonists. Bigger zones never add fish.
 [*]A Melee 10 diver with a starting spear lands about 15 fish in 8 hours of trips, and about 45 with the best gear. Feeding a colony from the sea takes about four divers with starting gear, or one or two with the best.
-[*]Harder difficulties lower the catch chance, as they lower Odyssey's fishing yield.
+[*]Harder difficulties lower the catch chance.
 [/list]
 
 [b]Mod version:[/b] 0.2.0
@@ -32,12 +32,12 @@ RimWorld: Waves fills the water with fish you can watch but never catch. Spearfi
 
 [h2]Diving[/h2]
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-dive.gif[/img]
-Spearfishing is its own work type. Spear dives use Melee and speargun dives use Shooting. A diver wades out, slips under the surface and tries for a fish every few seconds. They head home when the stringer is full, the water is fished down, or rest or warmth runs low.
+Spearfishing is its own work type. Spear dives use Melee and speargun dives use Shooting. Divers head home when the stringer is full, the water is fished down, or rest or warmth runs low.
 
 [h2]Fish stock[/h2]
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-shoal.gif[/img]
 [list]
-[*]Water holds one fish per cell, up to 2400. A catch anywhere on that water lowers it, and an ordinary sea regrows about 60 fish a day.
+[*]Water holds one fish per cell, up to 2400. A catch anywhere on that water lowers it.
 [*]Shoals swim the water and scatter from divers. Fewer fish means fewer shoals.
 [*]Each zone has a fish-down limit, 50% by default, from 10% to 90%. Its divers stop below it.
 [/list]
@@ -61,7 +61,7 @@ The storyteller sends these about once a year per map, and each kind has its own
 [/list]
 
 [h2]Gear[/h2]
-Spears and spearguns are real weapons. Fins add swim speed, masks dive success, wetsuits let divers work colder water, and buoys hold more fish and keep an exhausted diver afloat.
+Fins add swim speed, masks dive success, wetsuits let divers work colder water, and buoys hold more fish and keep an exhausted diver afloat.
 
 [b]Neolithic[/b]
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-neolithic.png[/img]
@@ -71,12 +71,11 @@ Spears and spearguns are real weapons. Fins add swim speed, masks dive success, 
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-industrial.png[/img]
 [b]Spacer[/b]
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-spacer.png[/img]
-Each item's description names the research it needs.
 
 [h2]Diving genes[/h2]
-With Biotech, three genes in a new Diving category make a better diver. Find them in genepacks and add them to your own xenotypes.
+With Biotech, three genes in a new Diving category make a better diver. Find them in genepacks for your own xenotypes.
 [list]
-[*][b]Nictitating membrane.[/b] +20% dive success, like a glass mask. It doesn't add to a mask, so a better mask helps only by its extra.
+[*][b]Nictitating membrane.[/b] +20% dive success, like a glass mask.
 [*][b]Gills.[/b] 40% less rest at the surface between dives, like a rebreather, and it stacks with breathing gear.
 [*][b]Enlarged spleen.[/b] Dives and freedives last 50% longer, and divers still come up in time to swim home.
 [/list]
@@ -90,9 +89,8 @@ With Biotech, three genes in a new Diving category make a better diver. Find the
 [h2]Settings[/h2]
 [list]
 [*][b]Dive visuals[/b], [b]Fish stock management[/b], [b]Urchin events[/b] and [b]Invasive predator events[/b] are on by default.
-[*]With management off, water regrows a flat amount each day, divers stop at a quarter, and recovery and threats are gone. Turning it off removes recovery buildings and marks and refunds them. Floor that became reef stays.
-[*][b]Shark chance per trip[/b] runs from 0 to 20%.
-[*][b]Soft surf[/b] is on by default. It swaps Waves' sea surf for a softer, see-through surf that shows the reef, kelp, fish and divers underneath. Its [b]Swell[/b] option, off by default, adds gentle swell across the open sea. Soft surf needs Waves 1.5.0 or later. On a Waves version it hasn't been tested with, or if it hits a problem, it turns itself off and Waves' own surf comes back.
+[*]With management off, water regrows a flat amount each day, divers stop at a quarter, and recovery and threats are gone.
+[*][b]Soft surf[/b] is on by default. It swaps Waves' sea surf for a softer, see-through surf that shows the reef, kelp, fish and divers underneath. Its [b]Swell[/b] option, off by default, adds gentle swell across the open sea. Soft surf needs Waves 1.5.0 or later. If it hits a problem, Waves' own surf comes back.
 [/list]
 
 [h2]Requirements[/h2]
@@ -104,9 +102,9 @@ Optional, all supported:
 [list]
 [*][b]Biotech.[/b] Adds the diving genes.
 [*][b]Odyssey.[/b] Catches are Odyssey's fish, and spearfishing and line fishing share the stock both ways.
-[*][b]Living Waters.[/b] Divers and shoals draw under its lake and river water.
+[*][b]Living Waters.[/b] Divers and shoals show under its water.
 [*][b]Dubs Bad Hygiene.[/b] Time in the water raises hygiene.
-[*][b]Endless Horizon.[/b] Reef and kelp carry on past the map edge, and so does soft surf while it's on. Needs Endless Horizon 1.0.0.4 or later. On older versions they stop at the map edge as before.
+[*][b]Endless Horizon.[/b] Reef and kelp carry on past the map edge, and so does soft surf while it's on. Needs Endless Horizon 1.0.0.4 or later.
 [/list]
 
 [h2]Compatibility and saves[/h2]
@@ -116,12 +114,10 @@ Optional, all supported:
 [/list]
 
 [h2]License[/h2]
-Released under the GNU General Public License v3.0. Commercial use is allowed. Modified versions you distribute must stay under GPLv3 with source.
+GPLv3. Commercial use is allowed.
 
 [h2]Links[/h2]
 [url=https://discord.gg/jSdyTbSYWQ][img]https://img.shields.io/badge/Join_the_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white[/img][/url]
-Support me on Ko-fi.
-
 [url=https://ko-fi.com/I7L525WMJ6][img]https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?style=for-the-badge&logo=kofi&logoColor=white[/img][/url]
 [url=https://github.com/KyleMHB/Wild-Waters-Spearfishing][img]https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white[/img][/url]
 

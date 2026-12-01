@@ -25,7 +25,7 @@ CONFIG = ROOT / "DevTests" / "devtests.json"
 
 # The ticket tier's fast batches: about a minute of a run-all between them (ticket 39).
 FAST = ["spearfishing-zone", "spearfishing-reef", "spearfishing-fins", "spearfishing-trip", "spearfishing-catch-rate",
-        "spearfishing-exits", "spearfishing-wide-zone", "spearfishing-gear", "spearfishing-buoy", "spearfishing-wetsuit",
+        "spearfishing-exits", "spearfishing-wide-zone", "spearfishing-gear", "spearfishing-buoy", "spearfishing-wetsuit", "spearfishing-dive-kit",
         "spearfishing-hygiene", "spearfishing-recreation", "spearfishing-freshwater", "spearfishing-save-removal",
         "spearfishing-shark", "spearfishing-horizon"]
 # Each compat batch and the mod set it needs. None is mapped in devtests.json's batchModSets: run-all loads the union of every

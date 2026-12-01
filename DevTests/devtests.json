@@ -23,6 +23,7 @@
     "living-waters": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "patrickschwarzer.rivers", "kylemhb.wildwaters.spearfishing"],
     "endless-horizon": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "jongsh.endlesshorizon", "kylemhb.wildwaters.spearfishing"],
     "endless-horizon-soft-surf": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "jongsh.endlesshorizon", "kylemhb.wildwaters.spearfishing"],
+    "ocean-overhaul": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "pigeaca.reefkin", "kylemhb.wildwaters.spearfishing"],
     "promo": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "patrickschwarzer.waves", "patrickschwarzer.rivers", "jongsh.endlesshorizon", "kylemhb.wildwaters.spearfishing"]
   }
 }

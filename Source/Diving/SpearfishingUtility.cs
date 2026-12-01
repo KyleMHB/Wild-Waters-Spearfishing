@@ -57,13 +57,16 @@ public static class SpearfishingUtility
     public static int StringerCapacity(Pawn pawn) =>
         Mathf.Max(1, Mathf.RoundToInt(pawn.GetStatValue(SpearfishingDefOf.Spearfishing_StringerCapacity)));
 
-    // Entry conditions for a spearfishing trip: a spear, Waves' swimming on, enough Rest, a zone, a sea warm enough for the
-    // pawn's gear, and an ideoligion that allows killing fish.
-    public static bool CanStartTrip(Pawn pawn) => !SkipTrips(pawn) && OdysseyFish.WillingToFish(pawn);
+    // Entry conditions for a spearfishing trip: a spear in hand, Waves' swimming on, enough Rest, a zone, a sea warm enough
+    // for the gear the pawn wears, and an ideoligion that allows killing fish. Asked after the pawn has changed into any
+    // carried dive gear (DiveKit.ChangeIn), so the spear and the cold are judged as they will be on the trip.
+    public static bool CanStartTrip(Pawn pawn) =>
+        !SkipTrips(pawn) && Spear(pawn) != null && !DiveSafety.TooColdToStart(pawn) && OdysseyFish.WillingToFish(pawn);
 
-    // The cheap part of CanStartTrip, for WorkGiver.ShouldSkip.
+    // The cheap part of CanStartTrip, for WorkGiver.ShouldSkip, and true only for what carried or fetched gear can't change: a
+    // pawn with a spear in the inventory, or one who may fetch a spear from storage, is not skipped.
     public static bool SkipTrips(Pawn pawn) =>
-        !WavesBridge.SwimmingOn || Spear(pawn) == null || !RestedForATrip(pawn) || !AnyZone(pawn.Map) || DiveSafety.TooColdToStart(pawn);
+        !WavesBridge.SwimmingOn || !RestedForATrip(pawn) || !AnyZone(pawn.Map) || (!DiveKit.FetchOn && !DiveKit.SpearAtHand(pawn));
 
     // The first dive spot of a trip, in the nearest zone worth a dive with a spot the pawn can afford; IntVec3.Invalid when
     // the pawn can't start a trip. Not a cell scan: like vanilla fishing it picks a zone. outOfReach is set when no spot was
@@ -227,7 +230,9 @@ public static class SpearfishingUtility
             CarryStacks(pawn, species.Key, species.Count());
             carried[species.Key] = StringerDraw.HeldOf(pawn, species.Key) - before;
         }
-        pawn.inventory.UnloadEverything = true;
+        // A diver who changed into carried gear holds their own clothes in the inventory, so only the fish may leave it: they
+        // are dropped ashore when the diver changes back (DiveKit).
+        if (!DiveKit.HoldCatch(pawn, carried)) pawn.inventory.UnloadEverything = true;
         StringerDraw.CarryHome(pawn, carried);
     }
 

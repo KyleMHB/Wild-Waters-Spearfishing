@@ -8,7 +8,8 @@ Inputs: the approved textures in Textures/, in-game coastline frames from the
 approved promo (art/preview/), the Discord icon illustration
 (.scratch/spearfishing/discord/icon.png) and the RimWorld UI font
 (RimWordFont.ttf, not distributed with this repository).
-Layout follows the author's other mods: 1280x720, title, art, tagline.
+Layout follows the author's other mods: 1280x720, title, art, tagline. Look H (the
+current preview) drops the tagline and shows only the author's spear-through-fish art.
 """
 import argparse
 from pathlib import Path
@@ -47,8 +48,8 @@ def background():
     return img
 
 
-def coastline(name):
-    """An in-game Waves coastline frame from the approved promo, darkened top and bottom for the text."""
+def coastline(name, tagline=True):
+    """An in-game Waves coastline frame from the approved promo, darkened under the title (and the tagline, if any)."""
     img = Image.open(PREVIEW_ART / name).convert("RGBA")
     scale = max(SIZE[0] / img.width, SIZE[1] / img.height)
     img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
@@ -59,7 +60,7 @@ def coastline(name):
     for y in range(SIZE[1]):
         t = y / (SIZE[1] - 1)
         # darker under the title and tagline, lighter through the gear row
-        a = 150 * max(0.0, 1 - t / 0.32) ** 1.3 + 170 * max(0.0, (t - 0.72) / 0.28) ** 1.3 + 40
+        a = 150 * max(0.0, 1 - t / 0.32) ** 1.3 + (170 if tagline else 60) * max(0.0, (t - 0.72) / 0.28) ** 1.3 + 40
         sd.line([(0, y), (SIZE[0], y)], fill=(4, 14, 20, min(255, round(a))))
     img.alpha_composite(shade)
     return img
@@ -170,6 +171,19 @@ GEAR_AND_HATCHERY = [
     (TEX / "Building" / "Hatchery.png", 190, 0),
 ]
 
+def candidate_skewer(font_path, width=1000):
+    """Spearfishing in one picture, title only: the author's own spear-through-fish art (art/preview/)."""
+    canvas = coastline("kelp-coast.png", tagline=False)
+    draw = ImageDraw.Draw(canvas)
+    text(draw, (640, 112), "SPEARFISHING", ImageFont.truetype(str(font_path), 112), FOAM, outline=5, max_width=1140)
+    art = Image.open(PREVIEW_ART / "spear-through-fish.png").convert("RGBA")
+    art = art.crop(art.getbbox())
+    if art.width > width:
+        art = art.resize((width, round(art.height * width / art.width)), Image.LANCZOS)
+    place(canvas, art, (640, 440))
+    return canvas
+
+
 CANDIDATES = {
     "A": candidate_a,
     "B": candidate_b,
@@ -178,8 +192,10 @@ CANDIDATES = {
     "E": lambda font: candidate_wild_waters(font, "kelp-coast.png", DIVE_AND_RESTOCK, "DIVE  /  SPEAR  /  RESTOCK THE REEF"),
     "F": lambda font: candidate_wild_waters(font, "kelp-coast.png", GEAR_AND_HATCHERY, "SPEAR THE FISH  /  KEEP THE SEA ALIVE"),
     "G": lambda font: candidate_wild_waters(font, "coastline-shore.png", DIVE_AND_RESTOCK, "DIVE  /  SPEAR  /  RESTOCK THE REEF"),
+    # 2026-11-30: title only, the spear through a fish
+    "H": candidate_skewer,
 }
-SHOWN = "EFG"
+SHOWN = "H"
 
 
 def sheet(images):

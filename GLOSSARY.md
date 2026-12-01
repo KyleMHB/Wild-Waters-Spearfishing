@@ -130,6 +130,10 @@ _Avoid_: Lung capacity, oxygen, air
 The nictitating membrane, gills and the enlarged spleen, which exist only with Biotech. The membrane works like a glass mask and never adds to one, gills shorten the surface rest like a rebreather and stack with breathing gear, and the spleen raises breath hold.
 _Avoid_: Aquatic genes, water genes, mutations
 
+**Carried dive gear**:
+Dive gear and a spear in a colonist's inventory. They change into it as a sea trip is handed out and change back once on dry land and off the trip; the clothes and weapon it displaces wait in the inventory. A spearfisher may fetch missing pieces from storage first; a snorkeler never does.
+_Avoid_: Loadout, kit bag, sidearm
+
 **Stringer**:
 What a diver keeps fish on during a trip; when it is full, the diver heads ashore.
 _Avoid_: Bag, inventory

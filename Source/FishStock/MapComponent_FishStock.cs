@@ -167,6 +167,8 @@ public partial class MapComponent_FishStock : MapComponent
     // with what each body gained (ticket 08, ADR 0015), so the logistic regrowth reaches the dives that read the lower fraction.
     public override void MapComponentTick()
     {
+        // Changed divers change back ashore (DiveKit); with none, one count compare.
+        if (diveKits.Count > 0 && Find.TickManager.TicksGame % DiveKit.CheckInterval == 0) DiveKit.Tick(diveKits);
         if (Find.TickManager.TicksGame % GenDate.TicksPerHour != 0) return;
         PruneStalePlans();
         PlaceNurseryFrames();
@@ -235,6 +237,7 @@ public partial class MapComponent_FishStock : MapComponent
         // Active threat outbreaks, written only while there is one.
         Outbreaks.ExposeData();
         ExposePredators(saving);
+        ExposeDiveKits(saving);
         // Spearfishing zones are saved here, not in the zone manager, so a save without the mod keeps its other zones (ADR 0009).
         List<Zone_Spearfishing> zones = saving ? ZoneSaveSplit.ToSave(map) : null;
         Scribe_Collections.Look(ref zones, "spearfishingZones", LookMode.Deep);

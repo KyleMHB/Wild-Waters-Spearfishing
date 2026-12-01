@@ -32,6 +32,8 @@
   <Spearfishing_RestoreRefused_Recovering>This floor is already growing back after the urchins were culled.</Spearfishing_RestoreRefused_Recovering>
   <Spearfishing_SettingDiveVisuals>Dive visuals</Spearfishing_SettingDiveVisuals>
   <Spearfishing_SettingDiveVisualsDesc>Divers disappear under the water while they dive, fish shadows circle them, and a speared fish shows a small burst. Floating swimmers are drawn face down, and dives make their own sounds. Turn this off to keep divers and snorkelers in view, draw floating pawns as Waves draws them, and play no dive sounds. Catches and sharks are the same either way.</Spearfishing_SettingDiveVisualsDesc>
+  <Spearfishing_SettingFetchDiveGear>Spearfishers fetch dive gear</Spearfishing_SettingFetchDiveGear>
+  <Spearfishing_SettingFetchDiveGearDesc>Before a trip, a colonist assigned to spearfishing collects a spear and any dive gear they are missing from storage and carries it in their inventory. Turn this off to hand out gear yourself. Either way, colonists change into the dive gear they carry for a trip and back into their own clothes ashore.</Spearfishing_SettingFetchDiveGearDesc>
   <Spearfishing_SettingSoftSurf>Soft surf</Spearfishing_SettingSoftSurf>
   <Spearfishing_SettingSoftSurfDesc>Replaces Waves' sea surf with a softer look: a see-through veil that the reef, kelp, fish and divers show through, foam just behind each breaking wave, and rollers that slow and bunch up as they reach the beach. Lakes and rivers keep their own look. Turn it off to see Waves' surf exactly as Waves draws it.</Spearfishing_SettingSoftSurfDesc>
   <Spearfishing_SettingSoftSurfSwell>Swell</Spearfishing_SettingSoftSurfSwell>

@@ -2,6 +2,20 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 2026-12-01
+
+Version 0.3.0.
+
+### Added
+
+- Colonists now change into dive gear they carry in their inventory when they set out to spearfish or snorkel. The clothes it replaces go into the inventory, and they change back once they are ashore and no longer on a trip. A spearfisher equips a carried spear or speargun the same way and gets their own weapon back afterwards. Divers no longer need to wear a wetsuit or hold a spear all day.
+- Added the **Spearfishers fetch dive gear** option, on by default. Before a trip, a colonist on Spearfishing work collects a spear and any dive gear they lack from storage, one piece at a time and the best first, and keeps it in their inventory. They ignore their outfit policy when fetching, so leave dive gear out of the policy if you don't want it worn all day. Snorkelers never fetch gear.
+
+### Changed
+
+- With the fetch option on, a colonist on Spearfishing work no longer needs a spear in hand to go fishing. Turn the option off to choose your divers by handing out spears, as before.
+- A diver who changed into carried gear and is drafted or interrupted at sea now leaves the catch on the ground when they reach land, where haulers collect it. They no longer unload their whole inventory into storage, so their clothes and gear stay with them.
+
 ## 2026-11-30
 
 Version 0.2.0, released on a new Workshop page. It includes every change since 0.1.0.

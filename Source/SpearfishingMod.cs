@@ -10,9 +10,13 @@ public class SpearfishingMod : Mod
 
     public static SpearfishingSettings Settings { get; private set; }
 
+    // This mod's content, by which its own apparel is told from other mods' (DiveKit).
+    public static ModContentPack Pack { get; private set; }
+
     public SpearfishingMod(ModContentPack content) : base(content)
     {
         Settings = GetSettings<SpearfishingSettings>();
+        Pack = content;
         var harmony = new Harmony(HarmonyId);
         // Waves loads first (About.xml loadAfter), so its assembly is present when the bridge resolves its members.
         WavesBridge.Initialize();

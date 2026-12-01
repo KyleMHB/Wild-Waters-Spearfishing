@@ -7,7 +7,7 @@
     <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
-  <modVersion>0.2.0</modVersion>
+  <modVersion>0.3.0</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -36,7 +36,7 @@ Fish stock management also brings ways to help fished-out water recover. An arti
 
 With fish stock management on, two storyteller events now and then threaten the water, each with its own switch. Urchins graze a patch of reef and kelp in the sea bare. The barren stops speeding regrowth, grows by one cell every 3 days, and divers on Spearfishing work cull it using Melee. A culled cell regrows 5 days later. Invasive predators, lionfish at sea and snakeheads in lakes and rivers, cut one body of water's regrowth by up to half as their numbers grow, and spearfishing there culls them. Threats never take fish or lower how many the water can hold. Turning management or a threat's switch off ends it at once.
 
-Gear comes in four tiers. A pole spear, wooden fins and a wooden buoy need no research. The Spearfishing research unlocks a steel-tipped pole spear, a glass mask, a snorkel and a basic wetsuit. Machining, Biofuel refining, Advanced fabrication and Recon armor then unlock industrial and spacer gear: band and pneumatic spearguns, plastic and long carbon fins, a low-volume mask, a dry snorkel, a rebreather, neoprene and thermal wetsuits, and a foam buoy. Fins make divers swim faster and tire slower, masks and better spears land more fish, wetsuits let them work colder water, buoys carry more fish and keep an exhausted diver afloat, and the dry snorkel and rebreather shorten the rest between dives. Spear dives train Melee, and speargun dives train Shooting.
+Gear comes in four tiers. A pole spear, wooden fins and a wooden buoy need no research. The Spearfishing research unlocks a steel-tipped pole spear, a glass mask, a snorkel and a basic wetsuit. Machining, Biofuel refining, Advanced fabrication and Recon armor then unlock industrial and spacer gear: band and pneumatic spearguns, plastic and long carbon fins, a low-volume mask, a dry snorkel, a rebreather, neoprene and thermal wetsuits, and a foam buoy. Fins make divers swim faster and tire slower, masks and better spears land more fish, wetsuits let them work colder water, buoys carry more fish and keep an exhausted diver afloat, and the dry snorkel and rebreather shorten the rest between dives. Spear dives train Melee, and speargun dives train Shooting. Divers carry their gear and change into it for each trip, and by default colonists on Spearfishing work fetch a spear and missing gear from storage.
 
 A rare shark can bite a diver in deep ocean and take the catch, at most once per trip. A diver with a speargun may drive it off. The shark chance is a mod setting, 1% per trip by default, and 0 turns sharks off.
 

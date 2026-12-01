@@ -271,7 +271,9 @@ public class TripBatch : Batch
                    diveMoved.All(m => m) && wholeDives - filledDives >= 1 && underOffZone == 0 && diveSurfacedAway.Any(a => a) && maxRollsInDive >= 2,
                 "a dive's length did not follow skill and dive success, or the diver did not move over zoned water under the water and surface elsewhere");
 
-        bool unarmedSkips = giver.ShouldSkip(unarmed) && giver.NonScanJob(unarmed) == null;
+        // Not ShouldSkip: with dive gear fetching on (the default) a pawn without a spear is no longer skipped outright, since
+        // they may fetch one from storage (DiveKit). The map holds no spare spear, so the giver still has no job for them.
+        bool unarmedSkips = giver.NonScanJob(unarmed) == null;
         ctx.Begin("spearfishing.no-spear-no-work").Subject(unarmed)
             .Expect("ticksOnTrip", 0).Expect("giverOffersJob", false)
             .Observe("ticksOnTrip", unarmedTripTicks).Observe("giverOffersJob", !unarmedSkips)

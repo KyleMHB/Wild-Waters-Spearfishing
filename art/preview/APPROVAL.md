@@ -1,5 +1,7 @@
 # Workshop preview: approval record
 
+- **Current (approved 2026-11-30 by the author, art kept at native size):** look H, drawn by `tools/render_preview.py --pick H`. The author asked for just the spear going into a fish: no gear row, no tagline, no "WILD WATERS". "SPEARFISHING" alone at the top over the same `kelp-coast.png` background, with the author's own art `spear-through-fish.png` at its native size: the steel-tipped pole spear through one raw fish, the fish nose-up, the shaft entering from the upper left at an ink cross, and the head coming out the far side. Look F, below, is replaced.
+
 - **Approved:** 2026-11-19, by the author: look F, with "spearfishing ... the most visible text not wild waters". Replaces look C (approved 2026-11-16), whose title predated the Wild Waters name and whose gear row showed none of the fish-care features.
 - **Re-rendered:** 2026-11-30, approved by the author: look F unchanged, re-drawn so the gear row shows the round hatchery (redrawn 2026-11-27) instead of the old square one.
 - **Output:** `About/Preview.png`, 1280x720, drawn by `tools/render_preview.py --pick F`.

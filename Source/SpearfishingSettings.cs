@@ -35,6 +35,10 @@ public class SpearfishingSettings : ModSettings
     // Gear tiers ticket 11: the chance per spearfishing trip of a shark in deep ocean, 0 for none.
     public float sharkChance = DiveRules.DefaultSharkChance;
 
+    // Spearfishers collect missing dive gear and a spear from storage before a trip (DiveKit.FetchJob). Changing into gear
+    // already carried needs no setting.
+    public bool fetchDiveGear = true;
+
     // Fish recovery ticket 09: the reef nursery is drawn on the map while this is on, whatever tool is selected; the map's
     // overlay toggles flip it too. Set the two opacities through ReefNurseryOverlay.SetOpacity and Zone_Spearfishing.SetOpacity,
     // which apply them in a running game.
@@ -80,6 +84,7 @@ public class SpearfishingSettings : ModSettings
         Scribe_Values.Look(ref urchinEvents, "urchinEvents", true);
         Scribe_Values.Look(ref invasivePredatorEvents, "invasivePredatorEvents", true);
         Scribe_Values.Look(ref sharkChance, "sharkChance", DiveRules.DefaultSharkChance);
+        Scribe_Values.Look(ref fetchDiveGear, "fetchDiveGear", true);
         Scribe_Values.Look(ref showReefNursery, "showReefNursery", true);
         Scribe_Values.Look(ref reefNurseryOpacity, "reefNurseryOpacity", ReefNurseryOverlay.DefaultOpacity);
         Scribe_Values.Look(ref spearfishingZoneOpacity, "spearfishingZoneOpacity", SpearfishingZoneColors.Alpha);
@@ -127,6 +132,8 @@ public class SpearfishingSettings : ModSettings
         list.Label("Spearfishing_SettingSharkChance".Translate(sharkChance.ToStringPercent("0.#")), tooltip: "Spearfishing_SettingSharkChanceDesc".Translate());
         // Steps of half a percent, so the 1% default is easy to find again.
         sharkChance = Mathf.Round(list.Slider(sharkChance, 0f, DiveRules.MaxSharkChance) * 200f) / 200f;
+        list.Gap();
+        list.CheckboxLabeled("Spearfishing_SettingFetchDiveGear".Translate(), ref fetchDiveGear, "Spearfishing_SettingFetchDiveGearDesc".Translate());
         list.Gap();
         Zone_Spearfishing.SetOpacity(OpacitySlider(list, spearfishingZoneOpacity, "Spearfishing_SettingZoneOpacity", "Spearfishing_SettingZoneOpacityDesc"));
         NurserySection(list);

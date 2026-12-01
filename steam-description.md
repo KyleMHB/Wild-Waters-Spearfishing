@@ -5,10 +5,7 @@ Your colonists swim out with spears, bring fish home from the sea, lakes and riv
 RimWorld: Waves fills the water with fish you can watch but never catch. Spearfishing lets you paint a zone on the sea, a deep lake or a deep river and send divers to fish it. Each body of water has one fish stock that all its zones share, so how hard you fish matters.
 
 [h2]Light on performance[/h2]
-[list]
-[*]Measured in game on a 300x300 coast with six divers out, the mod adds about 0.01 ms to each game tick and 0.04 ms to each frame. A tick or frame at normal speed has 16.7 ms.
-[*]The fish stock regrows once an in-game hour, never every tick, and the dive visuals do no work while nobody is diving.
-[/list]
+Measured in game on a 300x300 coast with six divers out, the mod adds about 0.01 ms to each game tick and 0.04 ms to each frame. A tick or frame at normal speed has 16.7 ms.
 
 [h2]Balanced, not free food[/h2]
 [list]
@@ -17,7 +14,7 @@ RimWorld: Waves fills the water with fish you can watch but never catch. Spearfi
 [*]Harder difficulties lower the catch chance.
 [/list]
 
-[b]Mod version:[/b] 0.2.0
+[b]Mod version:[/b] 0.3.0
 [b]Game versions:[/b] 1.6 and 1.7
 
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-features.png[/img]
@@ -26,7 +23,7 @@ RimWorld: Waves fills the water with fish you can watch but never catch. Spearfi
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-getting-started.png[/img]
 [olist]
 [*]Paint a spearfishing zone from the Zone menu on deep water, over reef or kelp where you can.
-[*]Give a colonist a spear or speargun and enable Spearfishing in the Work tab.
+[*]Enable Spearfishing in the Work tab and store a spear or speargun. Divers fetch it and any gear they lack.
 [*]Allow raw fish in a stockpile. Divers leave the catch on the shore.
 [/olist]
 
@@ -39,7 +36,7 @@ Spearfishing is its own work type. Spear dives use Melee and speargun dives use 
 [list]
 [*]Water holds one fish per cell, up to 2400. A catch anywhere on that water lowers it.
 [*]Shoals swim the water and scatter from divers. Fewer fish means fewer shoals.
-[*]Each zone has a fish-down limit, 50% by default, from 10% to 90%. Its divers stop below it.
+[*]A zone's divers stop at its fish-down limit, 50% by default.
 [/list]
 
 [h2]Reef and kelp[/h2]
@@ -63,6 +60,8 @@ The storyteller sends these about once a year per map, and each kind has its own
 [h2]Gear[/h2]
 Fins add swim speed, masks dive success, wetsuits let divers work colder water, and buoys hold more fish and keep an exhausted diver afloat.
 
+Divers carry their gear, change into it when they set out and change back once ashore. Leave dive gear out of outfit policies, or colonists wear it all day.
+
 [b]Neolithic[/b]
 [img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-neolithic.png[/img]
 [b]Medieval[/b], after Spearfishing research
@@ -76,8 +75,8 @@ Fins add swim speed, masks dive success, wetsuits let divers work colder water, 
 With Biotech, three genes in a new Diving category make a better diver. Find them in genepacks for your own xenotypes.
 [list]
 [*][b]Nictitating membrane.[/b] +20% dive success, like a glass mask.
-[*][b]Gills.[/b] 40% less rest at the surface between dives, like a rebreather, and it stacks with breathing gear.
-[*][b]Enlarged spleen.[/b] Dives and freedives last 50% longer, and divers still come up in time to swim home.
+[*][b]Gills.[/b] 40% less rest between dives, and it stacks with breathing gear.
+[*][b]Enlarged spleen.[/b] Dives and freedives last 50% longer.
 [/list]
 
 [h2]Sharks and snorkeling[/h2]
@@ -89,6 +88,7 @@ With Biotech, three genes in a new Diving category make a better diver. Find the
 [h2]Settings[/h2]
 [list]
 [*][b]Dive visuals[/b], [b]Fish stock management[/b], [b]Urchin events[/b] and [b]Invasive predator events[/b] are on by default.
+[*][b]Spearfishers fetch dive gear[/b] is on by default. Turn it off to pick divers by handing out spears.
 [*]With management off, water regrows a flat amount each day, divers stop at a quarter, and recovery and threats are gone.
 [*][b]Soft surf[/b] is on by default. It swaps Waves' sea surf for a softer, see-through surf that shows the reef, kelp, fish and divers underneath. Its [b]Swell[/b] option, off by default, adds gentle swell across the open sea. Soft surf needs Waves 1.5.0 or later. If it hits a problem, Waves' own surf comes back.
 [/list]
@@ -110,7 +110,7 @@ Optional, all supported:
 [h2]Compatibility and saves[/h2]
 [list]
 [*]Load after RimWorld: Waves.
-[*]You can add it to an existing save, or remove it. Removing it drops the mod's zones, floor, buildings, gear and fish, with one-time errors about missing defs on the first load.
+[*]You can add it to an existing save, or remove it. Removing it drops the mod's zones, buildings and items, with one-time missing-def errors on the first load.
 [/list]
 
 [h2]License[/h2]

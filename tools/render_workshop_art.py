@@ -284,7 +284,7 @@ def getting_started():
     cols = [(24, 504), (548, 1052), (1096, 1576)]
     for left, right in cols:
         card((left, 236, right, 846))
-    for (left, right), heading in zip(cols, ["Paint a zone", "Arm a diver", "Store fish"]):
+    for (left, right), heading in zip(cols, ["Paint a zone", "Stock gear", "Store fish"]):
         text((left + right) / 2, 272, heading, 44, SAND, title=True, center=True)
 
     cx = 264
@@ -297,7 +297,7 @@ def getting_started():
     cx = 800
     sprite("Things/Spearfishing/Weapon/PoleSpear", (cx - 210, 370, 210, 220), max_scale=2.2, rotate=40)
     sprite("Things/Spearfishing/Apparel/WoodenFins", (cx + 20, 380, 170, 200), max_scale=1.8)
-    text(cx, 640, "Spear or speargun", 36, INK, center=True)
+    text(cx, 640, "Spear and gear in storage", 36, INK, center=True)
     text(cx, 694, "Enable Spearfishing", 30, MUTED, center=True)
     text(cx, 744, "in the Work tab", 30, MUTED, center=True)
 

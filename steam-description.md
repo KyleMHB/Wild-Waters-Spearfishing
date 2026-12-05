@@ -1,4 +1,4 @@
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-description.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-description.png[/img]
 
 Your colonists swim out with spears, bring fish home from the sea, lakes and rivers, and snorkel near shore to relax.
 
@@ -17,10 +17,10 @@ Measured in game on a 300x300 coast with six divers out, the mod adds about 0.01
 [b]Mod version:[/b] 0.3.0
 [b]Game versions:[/b] 1.6 and 1.7
 
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-features.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-features.png[/img]
 
 [h2]Getting started[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-getting-started.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-getting-started.png[/img]
 [olist]
 [*]Paint a spearfishing zone from the Zone menu on deep water, over reef or kelp where you can.
 [*]Enable Spearfishing in the Work tab and store a spear or speargun. Divers fetch it and any gear they lack.
@@ -28,11 +28,11 @@ Measured in game on a 300x300 coast with six divers out, the mod adds about 0.01
 [/olist]
 
 [h2]Diving[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-dive.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-dive.gif[/img]
 Spearfishing is its own work type. Spear dives use Melee and speargun dives use Shooting. Divers head home when the stringer is full, the water is fished down, or rest or warmth runs low.
 
 [h2]Fish stock[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-shoal.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-shoal.gif[/img]
 [list]
 [*]Water holds one fish per cell, up to 2400. A catch anywhere on that water lowers it.
 [*]Shoals swim the water and scatter from divers. Fewer fish means fewer shoals.
@@ -40,7 +40,7 @@ Spearfishing is its own work type. Spear dives use Melee and speargun dives use 
 [/list]
 
 [h2]Reef and kelp[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-kelp.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-kelp.gif[/img]
 New coastal maps get reef, and coasts under 22°C get kelp that sways in the swell. Fish gather over both, so dives there land half again as often, and they speed regrowth up to double for water that is all reef.
 
 [h2]Fish recovery[/h2]
@@ -63,13 +63,13 @@ Fins add swim speed, masks dive success, wetsuits let divers work colder water, 
 Divers carry their gear, change into it when they set out and change back once ashore. Leave dive gear out of outfit policies, or colonists wear it all day.
 
 [b]Neolithic[/b]
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-neolithic.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-neolithic.png[/img]
 [b]Medieval[/b], after Spearfishing research
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-medieval.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-medieval.png[/img]
 [b]Industrial[/b]
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-industrial.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-industrial.png[/img]
 [b]Spacer[/b]
-[img]https://raw.githubusercontent.com/KyleMHB/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-spacer.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-spacer.png[/img]
 
 [h2]Diving genes[/h2]
 With Biotech, three genes in a new Diving category make a better diver. Find them in genepacks for your own xenotypes.
@@ -119,6 +119,6 @@ GPLv3. Commercial use is allowed.
 [h2]Links[/h2]
 [url=https://discord.gg/jSdyTbSYWQ][img]https://img.shields.io/badge/Join_the_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white[/img][/url]
 [url=https://ko-fi.com/I7L525WMJ6][img]https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?style=for-the-badge&logo=kofi&logoColor=white[/img][/url]
-[url=https://github.com/KyleMHB/Wild-Waters-Spearfishing][img]https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white[/img][/url]
+[url=https://github.com/kylosu/Wild-Waters-Spearfishing][img]https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white[/img][/url]
 
-Report bugs on [url=https://github.com/KyleMHB/Wild-Waters-Spearfishing/issues]GitHub Issues[/url] with your Player.log and mod list.
+Report bugs on [url=https://github.com/kylosu/Wild-Waters-Spearfishing/issues]GitHub Issues[/url] with your Player.log and mod list.

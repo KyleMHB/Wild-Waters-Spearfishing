@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_Hatchery.label>рыбопитомник</Spearfishing_Hatchery.label>
+	<Spearfishing_Hatchery.description>Аэрируемый бак, выращивающий мальков из корма для животных: сена, кибла или сырой растительной пищи. Пока он запитан и обеспечен кормом, раз в несколько дней он наполняет ведро мальков, а грузчик относит ведро к выбранному вами рыболовному водоёму и выпускает мальков там. Они сразу пополняют рыбный запас этого водоёма, но не сверх того, что он способен вместить, и несут около половины питательности корма, на котором были выращены.\n\nТребуются включённое в настройках мода управление рыбным запасом и исследования «Подводная охота» и «Электричество».</Spearfishing_Hatchery.description>
+	<Spearfishing_Hatchery.comps.2.fuelLabel>корм</Spearfishing_Hatchery.comps.2.fuelLabel>
+	<Spearfishing_Hatchery.comps.2.fuelGizmoLabel>Корм</Spearfishing_Hatchery.comps.2.fuelGizmoLabel>
+	<Spearfishing_Hatchery.comps.2.outOfFuelMessage>Нужен корм</Spearfishing_Hatchery.comps.2.outOfFuelMessage>
+	<Spearfishing_FryBatch.label>ведро мальков</Spearfishing_FryBatch.label>
+	<Spearfishing_FryBatch.description>Ведро молоди из рыбопитомника, ожидающее, пока грузчик выпустит её в рыболовный водоём.</Spearfishing_FryBatch.description>
+</LanguageData>

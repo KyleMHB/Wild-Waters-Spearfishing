@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_ZoneLabel>зона подводной охоты</Spearfishing_ZoneLabel>
+	<Spearfishing_DesignatorZoneDesc>Отметьте открытую воду, где ныряльщики могут вести подводную охоту: море, глубокие озёра и глубокие реки, везде, где плавают колонисты. Не суша, пляжи, мелкая или замёрзшая вода, болота, токсичная вода и вода под каменной крышей.</Spearfishing_DesignatorZoneDesc>
+	<Spearfishing_StatsReport_Swimming>Плавание</Spearfishing_StatsReport_Swimming>
+	<Spearfishing_ZoneRefused_Land>Зоне подводной охоты нужна открытая вода, а не суша.</Spearfishing_ZoneRefused_Land>
+	<Spearfishing_ZoneRefused_Shallow>Эта вода слишком мелкая для плавания. Для подводной охоты нужна глубокая вода.</Spearfishing_ZoneRefused_Shallow>
+	<Spearfishing_ZoneRefused_Frozen>Эта вода покрыта льдом.</Spearfishing_ZoneRefused_Frozen>
+	<Spearfishing_ZoneRefused_Toxic>Эта вода токсична. Здесь никто не ныряет.</Spearfishing_ZoneRefused_Toxic>
+	<Spearfishing_ZoneRefused_Marsh>Болото слишком мелкое и илистое для плавания.</Spearfishing_ZoneRefused_Marsh>
+	<Spearfishing_ZoneRefused_Cave>Эта вода находится под каменной крышей. Для подводной охоты нужна открытая вода.</Spearfishing_ZoneRefused_Cave>
+	<Spearfishing_ZoneRefused_NotSwimmable>Колонисты не плавают в этой воде.</Spearfishing_ZoneRefused_NotSwimmable>
+	<Spearfishing_ZoneFishStock>Рыбный запас: {0} ({1} из {2} рыб)</Spearfishing_ZoneFishStock>
+	<Spearfishing_ZoneFishRegrowth>Восстановление: {0} рыб в день</Spearfishing_ZoneFishRegrowth>
+	<Spearfishing_ZoneFishRegrowthTip>Рыба восстанавливается быстрее всего, когда водоём заполнен примерно наполовину, и медленно, когда он почти пуст или почти полон.</Spearfishing_ZoneFishRegrowthTip>
+	<Spearfishing_ZoneFishRegrowthReefTip>Базовое восстановление: {0} в день. Риф и ламинария покрывают {1} этого водоёма и добавляют {1}.</Spearfishing_ZoneFishRegrowthReefTip>
+	<Spearfishing_ZoneNotWorthADive>Рыбы осталось слишком мало, чтобы нырять стоило.</Spearfishing_ZoneNotWorthADive>
+	<Spearfishing_ZoneFishDownLimit>Предел вылова: {0}</Spearfishing_ZoneFishDownLimit>
+	<Spearfishing_ZoneBelowFishDownLimit>Ниже предела вылова этой зоны. Ныряльщики ждут, пока рыба вернётся.</Spearfishing_ZoneBelowFishDownLimit>
+	<Spearfishing_LowerFishDownLimit>Понизить предел вылова</Spearfishing_LowerFishDownLimit>
+	<Spearfishing_LowerFishDownLimitDesc>Позволить ныряльщикам вылавливать воду этой зоны сильнее, прежде чем они остановятся. Сейчас: {0}.\n\nПолезно в голод, но сильно выловленная вода восстанавливается медленно.</Spearfishing_LowerFishDownLimitDesc>
+	<Spearfishing_RaiseFishDownLimit>Повысить предел вылова</Spearfishing_RaiseFishDownLimit>
+	<Spearfishing_RaiseFishDownLimitDesc>Останавливать ныряльщиков раньше, чтобы оставить в воде этой зоны больше рыбы. Сейчас: {0}.\n\nРыба восстанавливается быстрее всего, когда водоём заполнен примерно наполовину.</Spearfishing_RaiseFishDownLimitDesc>
+	<Spearfishing_ZoneTooFarToDive>Зона подводной охоты слишком далеко от берега для безопасного ныряния</Spearfishing_ZoneTooFarToDive>
+	<Spearfishing_DesignatorReefNurseryExpand>расширить рифовый питомник</Spearfishing_DesignatorReefNurseryExpand>
+	<Spearfishing_DesignatorReefNurseryExpandDesc>Закрасьте голое морское дно в рифовый питомник. Рифовая закладка, помещённая в него, вырастает в риф или ламинарию, а затем питомник кольцо за кольцом размещает чертежи искусственного рифа на закрашенных клетках рядом с этим новым дном. Риф и ламинария вне питомника в него не распространяются.</Spearfishing_DesignatorReefNurseryExpandDesc>
+	<Spearfishing_DesignatorReefNurseryClear>очистить рифовый питомник</Spearfishing_DesignatorReefNurseryClear>
+	<Spearfishing_DesignatorReefNurseryClearDesc>Убрать клетки из рифового питомника. Чертежи, размещённые там питомником, отменяются. Каркасы, которые уже строятся, закладки и дно, уже ставшее рифом или ламинарией, остаются.</Spearfishing_DesignatorReefNurseryClearDesc>
+	<Spearfishing_ReefNurseryReadout>Рифовый питомник: выросло {0}, ожидает {1}</Spearfishing_ReefNurseryReadout>
+	<Spearfishing_RestoreRefused_NotSea>Восстановить можно только морское дно, но не сушу, озёра или реки.</Spearfishing_RestoreRefused_NotSea>
+	<Spearfishing_RestoreRefused_NotBare>Это морское дно уже стало рифом или ламинарией.</Spearfishing_RestoreRefused_NotBare>
+	<Spearfishing_RestoreRefused_Recovering>Это дно уже зарастает после истребления морских ежей.</Spearfishing_RestoreRefused_Recovering>
+	<Spearfishing_SettingDiveVisuals>Визуальные эффекты нырка</Spearfishing_SettingDiveVisuals>
+	<Spearfishing_SettingDiveVisualsDesc>Во время нырка ныряльщики скрываются под водой, вокруг них кружат тени рыб, а пронзённая рыба вызывает небольшую вспышку. Плавающие пешки рисуются лицом вниз, а у нырков есть собственные звуки. Выключите, чтобы ныряльщики и сноркелисты оставались на виду, плавающие пешки рисовались так, как их рисует Waves, и звуки нырков не воспроизводились. Улов и акулы от этого не меняются.</Spearfishing_SettingDiveVisualsDesc>
+	<Spearfishing_SettingFetchDiveGear>Охотники берут снаряжение для ныряния</Spearfishing_SettingFetchDiveGear>
+	<Spearfishing_SettingFetchDiveGearDesc>Перед вылазкой колонист, назначенный на подводную охоту, берёт из хранилища гарпун и недостающее снаряжение для ныряния и носит его в инвентаре. Выключите, чтобы раздавать снаряжение самостоятельно. В любом случае колонисты переодеваются в снаряжение для ныряния на время вылазки, а на берегу возвращаются в свою одежду.</Spearfishing_SettingFetchDiveGearDesc>
+	<Spearfishing_SettingSoftSurf>Мягкий прибой</Spearfishing_SettingSoftSurf>
+	<Spearfishing_SettingSoftSurfDesc>Заменяет морской прибой Waves более мягким видом: прозрачная пелена, сквозь которую видны риф, ламинария, рыба и ныряльщики, пена сразу за каждой разбивающейся волной и валы, которые замедляются и сбиваются в кучу у берега. Озёра и реки сохраняют свой вид. Выключите, чтобы видеть прибой Waves точно таким, как его рисует Waves.</Spearfishing_SettingSoftSurfDesc>
+	<Spearfishing_SettingSoftSurfSwell>Зыбь</Spearfishing_SettingSoftSurfSwell>
+	<Spearfishing_SettingSoftSurfSwellDesc>Добавляет плавную зыбь, катящуюся по открытому морю, которая у берега превращается в валы Waves.</Spearfishing_SettingSoftSurfSwellDesc>
+	<Spearfishing_SettingSoftSurfUnavailable>Недоступно: в этой версии Waves нет того, что нужно мягкому прибою, поэтому показан собственный прибой Waves.</Spearfishing_SettingSoftSurfUnavailable>
+	<Spearfishing_SettingSoftSurfUntested>Не проверено с Waves {0}, поэтому показан собственный прибой Waves. Отметьте, чтобы всё же попробовать.</Spearfishing_SettingSoftSurfUntested>
+	<Spearfishing_SoftSurfTripped>Мягкий прибой столкнулся с проблемой и отключён до конца этого сеанса, поэтому вернулся собственный прибой Waves. Настройка остаётся включённой, и мягкий прибой попробует снова при следующем запуске игры.</Spearfishing_SoftSurfTripped>
+	<Spearfishing_SettingSoftSurfUntestedDesc>Мягкий прибой не проверялся с Waves {0}, поэтому он остаётся выключенным, пока вы не отметите его здесь. Отметка включает его только для Waves {0}: после следующего обновления Waves он снова выключится, пока вы не отметите его снова.</Spearfishing_SettingSoftSurfUntestedDesc>
+	<Spearfishing_SettingFishStockManagement>Управление рыбным запасом</Spearfishing_SettingFishStockManagement>
+	<Spearfishing_SettingFishStockManagementDesc>Рыба восстанавливается быстрее всего, когда водоём заполнен примерно наполовину, и медленно, когда он почти пуст, а каждая зона подводной охоты показывает, сколько рыб в день восстанавливает её вода. У каждой зоны есть предел вылова, по умолчанию половина, и её ныряльщики останавливаются, когда воды становится меньше этого предела. Выключите ради простой версии: вода восстанавливает одно и то же число рыб в день до полного заполнения, а ныряльщики останавливаются, когда остаётся меньше четверти. Выключение также убирает рифовую закладку, искусственный риф и рыбопитомник, отменяет незавершённые и возвращает их материалы, а также очищает рифовый питомник. Построенные рифы и рыбопитомники перестают работать, пока вы не включите опцию снова, а дно, уже ставшее рифом, остаётся. Выключение также прекращает события с морскими ежами и инвазивными хищниками и завершает идущие. Рыба каждого водоёма при переключении сохраняется.</Spearfishing_SettingFishStockManagementDesc>
+	<Spearfishing_SettingUrchinEvents>События с морскими ежами</Spearfishing_SettingUrchinEvents>
+	<Spearfishing_SettingUrchinEventsDesc>Время от времени морские ежи объедают участок рифа и ламинарии в море до голого камня. Голый участок больше не ускоряет восстановление и разрастается, пока ныряльщики не истребят ежей. Выключение немедленно завершает любое нашествие морских ежей. Требует управления рыбным запасом.</Spearfishing_SettingUrchinEventsDesc>
+	<Spearfishing_SettingInvasivePredatorEvents>События с инвазивными хищниками</Spearfishing_SettingInvasivePredatorEvents>
+	<Spearfishing_SettingInvasivePredatorEventsDesc>Время от времени инвазивные хищники, крылатки в море или змееголовы в озёрах и реках, появляются в водоёме и по мере роста численности замедляют его восстановление. Подводная охота там истребляет их. Выключение немедленно завершает любое вторжение. Требует управления рыбным запасом.</Spearfishing_SettingInvasivePredatorEventsDesc>
+	<Spearfishing_PredatorLionfish>крылатки</Spearfishing_PredatorLionfish>
+	<Spearfishing_PredatorSnakehead>змееголовы</Spearfishing_PredatorSnakehead>
+	<Spearfishing_ZonePredators>Инвазивные {0}: {1}, восстановление снижено на {2}</Spearfishing_ZonePredators>
+	<Spearfishing_ZonePredatorsTip>Инвазивные {0} поедают мальков и снижают восстановление этого водоёма на {1}. Подводная охота здесь истребляет их.</Spearfishing_ZonePredatorsTip>
+	<Spearfishing_PredatorsCulledLabel>Инвазивные {PREDATOR} истреблены</Spearfishing_PredatorsCulledLabel>
+	<Spearfishing_PredatorsCulled>Ваши ныряльщики истребили последних инвазивных {PREDATOR} в водоёме {WATER}. Его рыба снова восстанавливается в полную силу.</Spearfishing_PredatorsCulled>
+	<Spearfishing_UrchinsCulledLabel>Морские ежи истреблены</Spearfishing_UrchinsCulledLabel>
+	<Spearfishing_UrchinsCulled>Ваши ныряльщики истребили последних морских ежей в море. Истреблённый риф и ламинария отрастут за ближайшие дни.</Spearfishing_UrchinsCulled>
+	<Spearfishing_SettingSharkChance>Шанс акулы за вылазку: {0}</Spearfishing_SettingSharkChance>
+	<Spearfishing_SettingSharkChanceDesc>Шанс, что акула найдёт ныряльщика на подводной охоте в глубоком океане; бросается один раз за вылазку. Она кусает один раз, ранит ныряльщика и отнимает его улов, после чего ныряльщик отправляется домой; ныряльщик с подводным ружьём может сначала отогнать её, и чем лучше навык стрельбы, тем выше шансы. Никогда в мелком океане, озёрах и реках и никогда при сноркелинге. Поставьте 0, чтобы акул не было.</Spearfishing_SettingSharkChanceDesc>
+	<Spearfishing_SettingShowReefNursery>Показывать рифовый питомник</Spearfishing_SettingShowReefNursery>
+	<Spearfishing_SettingShowReefNurseryDesc>Постоянно показывает рифовый питомник на карте. Снимите отметку, чтобы видеть его только при выбранном инструменте рифового питомника. Кнопка рифового питомника среди переключателей наложений карты справа внизу тоже переключает это.</Spearfishing_SettingShowReefNurseryDesc>
+	<Spearfishing_ShowReefNurseryToggle>Показывать рифовый питомник. Яркие клетки ещё голые, бледные уже заросли.</Spearfishing_ShowReefNurseryToggle>
+	<Spearfishing_SettingReefNurseryOpacity>Непрозрачность рифового питомника: {0}</Spearfishing_SettingReefNurseryOpacity>
+	<Spearfishing_SettingReefNurseryOpacityDesc>Насколько сильно рифовый питомник окрашивает воду. Заросшие клетки всегда бледнее голых.</Spearfishing_SettingReefNurseryOpacityDesc>
+	<Spearfishing_SettingZoneOpacity>Непрозрачность зоны подводной охоты: {0}</Spearfishing_SettingZoneOpacity>
+	<Spearfishing_SettingZoneOpacityDesc>Насколько сильно зоны подводной охоты окрашивают воду. У каждой зоны свой цвет.</Spearfishing_SettingZoneOpacityDesc>
+	<Spearfishing_SettingNurseryHeading>Рифовый питомник</Spearfishing_SettingNurseryHeading>
+	<Spearfishing_SettingStarterSteel>Сталь для рифовой закладки (от {0} до {1}, по умолчанию {2})</Spearfishing_SettingStarterSteel>
+	<Spearfishing_SettingStarterDays>Дни роста рифовой закладки (от {0} до {1}, по умолчанию {2})</Spearfishing_SettingStarterDays>
+	<Spearfishing_SettingFrameSteel>Сталь для искусственного рифа (от {0} до {1}, по умолчанию {2})</Spearfishing_SettingFrameSteel>
+	<Spearfishing_SettingFrameDays>Дни роста искусственного рифа (от {0} до {1}, по умолчанию {2})</Spearfishing_SettingFrameDays>
+	<Spearfishing_SharkBite>Акула укусила {PAWN_labelShort} на глубине и отняла улов. {PAWN_labelShort} возвращается домой.</Spearfishing_SharkBite>
+	<Spearfishing_SharkDrivenOff>{PAWN_labelShort} отогнал(а) акулу подводным ружьём и сохранил(а) улов.</Spearfishing_SharkDrivenOff>
+	<Spearfishing_HatcheryChooseWater>Выбрать водоём</Spearfishing_HatcheryChooseWater>
+	<Spearfishing_HatcheryChooseWaterDesc>Выберите море, озеро или реку, куда будут выпускаться мальки из этого рыбопитомника. Носильщики относят каждое полное ведро к ближайшему берегу.</Spearfishing_HatcheryChooseWaterDesc>
+	<Spearfishing_HatcheryIdle>Простаивает: управление рыбным запасом выключено.</Spearfishing_HatcheryIdle>
+	<Spearfishing_HatcheryProgress>Мальки: {0} из партии в {1}</Spearfishing_HatcheryProgress>
+	<Spearfishing_HatcheryPailWaiting>Ведро с мальками ({0}) ждёт носильщика. Следующая партия начнётся после выпуска.</Spearfishing_HatcheryPailWaiting>
+	<Spearfishing_HatcheryTarget>Выпускает в: {0}</Spearfishing_HatcheryTarget>
+	<Spearfishing_HatcheryNoWater>На этой карте нет водоёма для лова, куда можно выпустить мальков.</Spearfishing_HatcheryNoWater>
+	<Spearfishing_FryPailInspect>Мальки: {0}, для водоёма «{1}»</Spearfishing_FryPailInspect>
+	<Spearfishing_FryPailNoWater>Мальки: {0}, но водоёма для лова нет</Spearfishing_FryPailNoWater>
+	<Spearfishing_FryReleased>Выпущено рыб: {0}, водоём: {1}.</Spearfishing_FryReleased>
+	<Spearfishing_FryReleasedCapped>Выпущено рыб: {0}, водоём: {1}. Он заполнен, поэтому ещё {2} потеряно.</Spearfishing_FryReleasedCapped>
+	<Spearfishing_WaterSea>море</Spearfishing_WaterSea>
+	<Spearfishing_WaterLake>озеро</Spearfishing_WaterLake>
+	<Spearfishing_WaterRiver>река</Spearfishing_WaterRiver>
+	<Spearfishing_NeedsFishStockManagement>Требуется управление рыбным запасом, которое выключено в настройках мода.</Spearfishing_NeedsFishStockManagement>
+	<Spearfishing_FloatingHome>{PAWN_labelShort} выбился(ась) из сил, но буй удерживает на плаву и позволяет медленно доплыть до дома.</Spearfishing_FloatingHome>
+	<Spearfishing_ArtificialReefRefused_NotSea>Искусственные рифы строятся только на морском дне, не на суше, озёрах или реках.</Spearfishing_ArtificialReefRefused_NotSea>
+	<Spearfishing_ReefStarterRefused_NotNursery>Рифовую закладку можно ставить только внутри рифового питомника.</Spearfishing_ReefStarterRefused_NotNursery>
+	<Spearfishing_ArtificialReefRefused_NotBare>Это морское дно уже стало рифом или ламинарией.</Spearfishing_ArtificialReefRefused_NotBare>
+	<Spearfishing_BuildingReefFrame>строит рифовый каркас</Spearfishing_BuildingReefFrame>
+	<Spearfishing_ArtificialReefGrowing>Превращается в: {0}: {1} (осталось дней: {2})</Spearfishing_ArtificialReefGrowing>
+	<Spearfishing_ArtificialReefPaused>Превращается в: {0}: приостановлено, пока управление рыбным запасом выключено</Spearfishing_ArtificialReefPaused>
+	<Spearfishing_FrameKindReef>риф</Spearfishing_FrameKindReef>
+	<Spearfishing_FrameKindKelpBrown>бурая ламинария</Spearfishing_FrameKindKelpBrown>
+	<Spearfishing_FrameKindKelpOlive>оливковая ламинария</Spearfishing_FrameKindKelpOlive>
+	<Spearfishing_FrameGrowsInto>Превращается в: {0}</Spearfishing_FrameGrowsInto>
+	<Spearfishing_FrameSwitchTo>Вырастить: {0}</Spearfishing_FrameSwitchTo>
+	<Spearfishing_FrameSwitchToDesc>Изменить, во что превратится эта закладка. Меняются все выбранные закладки сразу. Ламинария принимает цвет этой карты. Построенную закладку переключить нельзя.</Spearfishing_FrameSwitchToDesc>
+</LanguageData>

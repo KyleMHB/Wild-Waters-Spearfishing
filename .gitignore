@@ -21,3 +21,6 @@ __pycache__/
 
 # Agent worktrees
 /.claude/
+
+# Generated animation frames (art/nursery-tank/swim_anim.py rewrites them)
+/art/nursery-tank/frames/

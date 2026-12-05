@@ -15,11 +15,12 @@ public class JoyGiver_Snorkel : JoyGiver
         // A map with no fishing water has nowhere to snorkel; skip the flood fill (up to ~11k cells) on every attempt.
         MapComponent_FishStock fishStock = MapComponent_FishStock.Of(pawn.Map);
         if (fishStock != null && fishStock.Stock.BodyCount == 0) return null;
+        if (DiveKit.WaitingToRetry(pawn, withSpear: false)) return null;
         // Into any carried dive gear first (DiveKit), never a spear, so the cold and the swim are judged with it on. A
         // snorkeler who changed and then finds no trip changes straight back.
         bool changed = DiveKit.ChangeIn(pawn, withSpear: false);
         Job job = TripWithGearOn(pawn);
-        if (job == null && changed) DiveKit.GiveUp(pawn);
+        if (job == null && changed) DiveKit.GiveUp(pawn, withSpear: false);
         return job;
     }
 

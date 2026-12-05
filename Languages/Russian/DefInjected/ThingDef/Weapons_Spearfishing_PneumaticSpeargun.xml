@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_PneumaticSpeargun.label>пневматическое ружьё</Spearfishing_PneumaticSpeargun.label>
+	<Spearfishing_PneumaticSpeargun.description>Изготовленное подводное ружьё: графитовый воздушный ствол с пласталевой фурнитурой, накачиваемый вручную, выталкивает стальной гарпун из дульного среза. Ныряльщик ловит с ним больше рыбы, чем с арбалетом-ружьём, а нырки с ним тренируют стрельбу. В бою оно бьёт чуть дальше арбалета-ружья, чуть сильнее и перезаряжается чуть быстрее, но настоящему огнестрелу всё равно уступает. Боеприпасы не нужны.\n\nТребует исследований «подводная охота» и «продвинутое производство».</Spearfishing_PneumaticSpeargun.description>
+	<Spearfishing_PneumaticSpeargun.tools.0.label>ствол</Spearfishing_PneumaticSpeargun.tools.0.label>
+	<Spearfishing_PneumaticSpeargunShaft.label>гарпун для ружья</Spearfishing_PneumaticSpeargunShaft.label>
+</LanguageData>

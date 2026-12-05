@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_SwimSpeed.label>游泳速度</Spearfishing_SwimSpeed.label>
+	<Spearfishing_SwimSpeed.description>此人在开阔水域的游泳速度。当其处于足够深、可以游泳的海、湖或河水中时，移动速度会乘以该值。水仍会拖慢所有游泳者，所以它加快的是划水，而不是整段横渡。</Spearfishing_SwimSpeed.description>
+</LanguageData>

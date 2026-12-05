@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_DivePower.label>сила нырка</Spearfishing_DivePower.label>
+	<Spearfishing_DivePower.description>Насколько хорошо это оружие бьёт рыбу под водой. Шанс улова в каждом нырке умножается на это значение. Для подводной охоты подходит только оружие с силой нырка.</Spearfishing_DivePower.description>
+	<Spearfishing_StringerCapacity.label>вместимость кукана</Spearfishing_StringerCapacity.label>
+	<Spearfishing_StringerCapacity.description>Сколько рыбы ныряльщик может держать на кукане за вылазку на подводную охоту. Когда кукан полон, ныряльщик возвращается на берег.</Spearfishing_StringerCapacity.description>
+</LanguageData>

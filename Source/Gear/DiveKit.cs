@@ -12,6 +12,7 @@ public class DiveKitRecord : IExposable
     public Pawn pawn;
     // Ordinary apparel and the ordinary weapon, now in the inventory.
     public List<Thing> stowed = new();
+    public List<Apparel> stowedForced = new();
     // Dive gear put on from the inventory, and the spear if it came from there too.
     public List<Thing> worn = new();
     public Thing spear;
@@ -23,16 +24,19 @@ public class DiveKitRecord : IExposable
     {
         Scribe_References.Look(ref pawn, "pawn");
         Scribe_Collections.Look(ref stowed, "stowed", LookMode.Reference);
+        Scribe_Collections.Look(ref stowedForced, "stowedForced", LookMode.Reference);
         Scribe_Collections.Look(ref worn, "worn", LookMode.Reference);
         Scribe_References.Look(ref spear, "spear");
         Scribe_Collections.Look(ref fishDefs, "fishDefs", LookMode.Def);
         Scribe_Collections.Look(ref fishCounts, "fishCounts", LookMode.Value);
         if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
         stowed ??= new List<Thing>();
+        stowedForced ??= new List<Apparel>();
         worn ??= new List<Thing>();
         fishDefs ??= new List<ThingDef>();
         fishCounts ??= new List<int>();
         stowed.RemoveAll(t => t == null);
+        stowedForced.RemoveAll(t => t == null);
         worn.RemoveAll(t => t == null);
     }
 }
@@ -46,9 +50,6 @@ public class DiveKitRecord : IExposable
 // Dive gear is the apparel this mod defines. A spear is any weapon with dive power.
 public static class DiveKit
 {
-    // After changing in found no trip to make, the pawn does not try again for this long, so a diver the sea is too cold or
-    // too far for does not change clothes at every work scan.
-    private const int RetryTicks = GenDate.TicksPerHour;
     public const int CheckInterval = 60;
 
     public static bool FetchOn => SpearfishingMod.Settings.fetchDiveGear;
@@ -112,7 +113,7 @@ public static class DiveKit
     {
         ThingOwner<Thing> held = pawn.inventory?.innerContainer;
         MapComponent_FishStock component = pawn.Spawned ? MapComponent_FishStock.Of(pawn.Map) : null;
-        if (held == null || pawn.apparel == null || component == null || pawn.Faction != Faction.OfPlayer || component.KitCoolingDown(pawn))
+        if (held == null || pawn.apparel == null || component == null || pawn.Faction != Faction.OfPlayer)
             return false;
         DiveKitRecord record = RecordOf(pawn);
         bool changed = false;
@@ -135,6 +136,7 @@ public static class DiveKit
             record ??= component.AddDiveKit(pawn);
             foreach (Apparel on in conflicts)
             {
+                if (pawn.outfits?.forcedHandler?.IsForced(on) == true) record.stowedForced.Add(on);
                 pawn.apparel.Remove(on);
                 Stow(pawn, on);
                 record.stowed.Add(on);
@@ -164,11 +166,14 @@ public static class DiveKit
         return changed;
     }
 
-    // Changing in found no trip: back into ordinary clothes at once, and no new try for a while.
-    public static void GiveUp(Pawn pawn)
+    public static bool WaitingToRetry(Pawn pawn, bool withSpear) =>
+        MapComponent_FishStock.Of(pawn.Map)?.KitCoolingDown(pawn, withSpear) == true;
+
+    // Remember the conditions after restoring the normal outfit, which is what the next job search sees.
+    public static void GiveUp(Pawn pawn, bool withSpear)
     {
         ChangeBack(pawn);
-        if (pawn.Spawned) MapComponent_FishStock.Of(pawn.Map)?.CoolDownKit(pawn, RetryTicks);
+        if (pawn.Spawned) MapComponent_FishStock.Of(pawn.Map)?.CoolDownKit(pawn, withSpear);
     }
 
     // Dive gear back into the inventory, the stowed clothes and weapon back on, and a carried catch left on the ground for
@@ -196,6 +201,7 @@ public static class DiveKit
             if (!free) continue;
             held.Remove(clothes);
             pawn.apparel.Wear(clothes, dropReplacedApparel: false);
+            if (record.stowedForced.Contains(clothes)) pawn.outfits?.forcedHandler?.SetForced(clothes, true);
         }
         if (pawn.equipment != null)
         {
@@ -283,8 +289,9 @@ public static class DiveKit
         if (pawn.inventory == null || pawn.apparel == null) return null;
         Thing best = null;
         float bestScore = 0f;
-        if (!SpearAtHand(pawn) && pawn.equipment != null && !pawn.WorkTagIsDisabled(WorkTags.Violent))
+        if (!SpearAtHand(pawn))
         {
+            if (pawn.equipment == null || pawn.WorkTagIsDisabled(WorkTags.Violent)) return null;
             foreach (Thing weapon in pawn.Map.listerThings.ThingsInGroup(ThingRequestGroup.Weapon))
             {
                 if (!IsSpear(weapon)) continue;
@@ -293,7 +300,7 @@ public static class DiveKit
                 best = weapon;
                 bestScore = power;
             }
-            if (best != null) return Take(best);
+            return best == null ? null : Take(best);
         }
         BodyDef body = pawn.RaceProps.body;
         foreach (Thing thing in pawn.Map.listerThings.ThingsInGroup(ThingRequestGroup.Apparel))

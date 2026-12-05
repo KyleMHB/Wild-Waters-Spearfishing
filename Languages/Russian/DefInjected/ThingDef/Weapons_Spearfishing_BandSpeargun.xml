@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_BandSpeargun.label>арбалет-ружьё</Spearfishing_BandSpeargun.label>
+	<Spearfishing_BandSpeargun.description>Заводское подводное ружьё: алюминиевое ложе, стальной гарпун и резиновый жгут, который его выталкивает. Ныряльщик, который целится и стреляет, ловит рыбу чаще, чем со стальным ручным гарпуном, а нырки с ним тренируют стрельбу вместо ближнего боя. В бою делает один мощный выстрел с очень близкого расстояния, затем медленно перезаряжается. Боеприпасы не нужны.\n\nТребует исследований «подводная охота» и «механическая обработка».</Spearfishing_BandSpeargun.description>
+	<Spearfishing_BandSpeargun.tools.0.label>ложе</Spearfishing_BandSpeargun.tools.0.label>
+	<Spearfishing_BandSpeargunShaft.label>гарпун для ружья</Spearfishing_BandSpeargunShaft.label>
+</LanguageData>

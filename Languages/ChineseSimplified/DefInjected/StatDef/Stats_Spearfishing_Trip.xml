@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_DivePower.label>潜水力量</Spearfishing_DivePower.label>
+	<Spearfishing_DivePower.description>这件武器在水下叉鱼的能力。每次潜水的渔获几率会乘以该值。只有具备潜水力量的武器才能用于鱼叉捕鱼。</Spearfishing_DivePower.description>
+	<Spearfishing_StringerCapacity.label>鱼串容量</Spearfishing_StringerCapacity.label>
+	<Spearfishing_StringerCapacity.description>潜水者在一趟鱼叉捕鱼出海中，鱼串上最多能挂多少条鱼。鱼串满了，潜水者就会上岸。</Spearfishing_StringerCapacity.description>
+</LanguageData>

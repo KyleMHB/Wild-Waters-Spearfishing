@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_BandSpeargun.label>橡皮筋鱼枪</Spearfishing_BandSpeargun.label>
+	<Spearfishing_BandSpeargun.description>一把机加工的鱼枪：铝制枪托、钢制箭杆，由橡皮筋驱动。瞄准射击的潜水者比使用钢尖长柄鱼叉更容易叉到鱼，而且用它潜水锻炼的是射击而不是格斗。战斗中它能在极近距离射出一记重击，随后需要缓慢装填。无需弹药。\n\n需要鱼叉捕鱼和机械加工研究。</Spearfishing_BandSpeargun.description>
+	<Spearfishing_BandSpeargun.tools.0.label>枪托</Spearfishing_BandSpeargun.tools.0.label>
+	<Spearfishing_BandSpeargunShaft.label>鱼枪箭杆</Spearfishing_BandSpeargunShaft.label>
+</LanguageData>

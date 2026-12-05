@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_DiveSuccess.label>успех нырка</Spearfishing_DiveSuccess.label>
+	<Spearfishing_DiveSuccess.description>Насколько хорошо этот человек находит и бьёт рыбу во время нырка при подводной охоте и как долго остаётся под водой. Шанс улова в каждом нырке умножается на это значение, а каждый нырок длится настолько дольше.</Spearfishing_DiveSuccess.description>
+</LanguageData>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_Hatchery.label>孵化场</Spearfishing_Hatchery.label>
+	<Spearfishing_Hatchery.description>一个充气水箱，以动物饲料培育鱼苗：干草、颗粒饲料或生植物食物。通电并有饲料时，每隔几天就会装满一桶鱼苗，再由搬运工把桶运到你选定的捕鱼水域并放流。鱼苗会立即加入该水域的鱼群存量，但不会超过水域的承载上限，所含营养约为培育它们所用饲料的一半。\n\n需要在模组设置中开启鱼群存量管理，并需要鱼叉捕鱼和电力研究。</Spearfishing_Hatchery.description>
+	<Spearfishing_Hatchery.comps.2.fuelLabel>饲料</Spearfishing_Hatchery.comps.2.fuelLabel>
+	<Spearfishing_Hatchery.comps.2.fuelGizmoLabel>饲料</Spearfishing_Hatchery.comps.2.fuelGizmoLabel>
+	<Spearfishing_Hatchery.comps.2.outOfFuelMessage>需要饲料</Spearfishing_Hatchery.comps.2.outOfFuelMessage>
+	<Spearfishing_FryBatch.label>鱼苗桶</Spearfishing_FryBatch.label>
+	<Spearfishing_FryBatch.description>一桶来自孵化场的幼鱼，等待搬运工将其放流到捕鱼水域中。</Spearfishing_FryBatch.description>
+</LanguageData>

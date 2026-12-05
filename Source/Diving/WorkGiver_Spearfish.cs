@@ -19,11 +19,12 @@ public class WorkGiver_Spearfish : WorkGiver_Scanner
         if (DiveKit.WorthGearingUp(pawn))
         {
             if (DiveKit.FetchOn && DiveKit.FetchJob(pawn) is { } fetch) return fetch;
+            if (DiveKit.WaitingToRetry(pawn, withSpear: true)) return null;
             changed = DiveKit.ChangeIn(pawn, withSpear: true);
         }
         IntVec3 spot = SpearfishingUtility.FirstSpot(pawn, out bool outOfReach);
         if (spot.IsValid) return JobMaker.MakeJob(SpearfishingDefOf.Spearfishing_Spearfish, spot);
-        if (changed) DiveKit.GiveUp(pawn);
+        if (changed) DiveKit.GiveUp(pawn, withSpear: true);
         // Otherwise a diver with a zone and nothing else to do would stand idle with no word why (ticket 28).
         if (outOfReach) JobFailReason.Is("Spearfishing_ZoneTooFarToDive".Translate());
         return null;

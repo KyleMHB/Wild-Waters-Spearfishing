@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_PneumaticSpeargun.label>气动鱼枪</Spearfishing_PneumaticSpeargun.label>
+	<Spearfishing_PneumaticSpeargun.description>一把制造出来的鱼枪：石墨气筒配等离子钢配件，靠手动充气，把钢制箭杆从枪口推出。潜水者用它比用橡皮筋鱼枪叉到更多鱼，用它潜水同样锻炼射击。战斗中它的射程比橡皮筋鱼枪稍远，威力稍大，装填也稍快，但仍无法与真正的枪械相比。无需弹药。\n\n需要鱼叉捕鱼和高级制造研究。</Spearfishing_PneumaticSpeargun.description>
+	<Spearfishing_PneumaticSpeargun.tools.0.label>气筒</Spearfishing_PneumaticSpeargun.tools.0.label>
+	<Spearfishing_PneumaticSpeargunShaft.label>鱼枪箭杆</Spearfishing_PneumaticSpeargunShaft.label>
+</LanguageData>

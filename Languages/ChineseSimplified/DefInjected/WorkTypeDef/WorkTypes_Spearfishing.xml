@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing.labelShort>叉鱼</Spearfishing.labelShort>
+	<Spearfishing.pawnLabel>叉鱼手</Spearfishing.pawnLabel>
+	<Spearfishing.description>带着鱼叉游到鱼叉捕鱼区，潜水捕鱼并把渔获带回岸上。开启鱼群存量管理后，还会建造礁石启动架和框架，并清除海胆。</Spearfishing.description>
+	<Spearfishing.verb>叉鱼</Spearfishing.verb>
+</LanguageData>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Spearfishing removal probe (developer only)</name>
-  <author>KyleMHB</author>
+  <author>kylosu</author>
   <packageId>kylemhb.wildwaters.spearfishing.removalprobe</packageId>
   <supportedVersions>
     <li>1.7</li>

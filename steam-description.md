@@ -2,22 +2,15 @@
 
 Your colonists swim out with spears, bring fish home from the sea, lakes and rivers, and snorkel near shore to relax.
 
-RimWorld: Waves fills the water with fish you can watch but never catch. Spearfishing lets you paint a zone on the sea, a deep lake or a deep river and send divers to fish it. Each body of water has one fish stock that all its zones share, so how hard you fish matters.
+RimWorld: Waves fills the water with fish you can watch but never catch. Spearfishing lets you paint a zone on the sea, a deep lake or a deep river and send divers to fish it. Each body of water has one fish stock that all its zones share, so how hard you fish matters. A full sea regrows about 60 fish a day, enough for about seven colonists, and bigger zones never add fish. Harder difficulties lower the catch chance.
 
-[h2]Light on performance[/h2]
-Measured in game on a 300x300 coast with six divers out, the mod adds about 0.01 ms to each game tick and 0.04 ms to each frame. A tick or frame at normal speed has 16.7 ms.
-
-[h2]Balanced, not free food[/h2]
-[list]
-[*]A full sea regrows about 60 fish a day, enough for about seven colonists. Bigger zones never add fish.
-[*]A Melee 10 diver with a starting spear lands about 15 fish in 8 hours of trips, and about 45 with the best gear. Feeding a colony from the sea takes about four divers with starting gear, or one or two with the best.
-[*]Harder difficulties lower the catch chance.
-[/list]
-
-[b]Mod version:[/b] 0.3.0
-[b]Game versions:[/b] 1.6 and 1.7
+Measured on a 300x300 coast with six divers out, the mod adds about 0.01 ms to each tick and 0.04 ms to each frame.
 
 [img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-features.png[/img]
+
+[b]Mod version:[/b] 0.3.1
+[b]Game versions:[/b] RimWorld 1.6 and 1.7
+[b]Languages:[/b] English, Russian, Chinese (Simplified)
 
 [h2]Getting started[/h2]
 [img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-getting-started.png[/img]
@@ -29,38 +22,24 @@ Measured in game on a 300x300 coast with six divers out, the mod adds about 0.01
 
 [h2]Diving[/h2]
 [img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-dive.gif[/img]
-Spearfishing is its own work type. Spear dives use Melee and speargun dives use Shooting. Divers head home when the stringer is full, the water is fished down, or rest or warmth runs low.
+Spearfishing is its own work type. Spear dives use Melee and speargun dives use Shooting. A Melee 10 diver with a starting spear lands about 15 fish in 8 hours of trips, and about 45 with the best gear. Divers head home when the stringer is full, the water is fished down, or rest or warmth runs low.
+
+Over deep ocean, a shark may take a diver's catch, 1% a trip by default. A diver with a speargun may drive it off. In their recreation time, colonists snorkel near shore with no gear, zone or research.
 
 [h2]Fish stock[/h2]
 [img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-shoal.gif[/img]
-[list]
-[*]Water holds one fish per cell, up to 2400. A catch anywhere on that water lowers it.
-[*]Shoals swim the water and scatter from divers. Fewer fish means fewer shoals.
-[*]A zone's divers stop at its fish-down limit, 50% by default.
-[/list]
+Water holds one fish per cell, up to 2400, and a catch anywhere on that water lowers it. Shoals swim the water and scatter from divers, and fewer fish means fewer shoals. A zone's divers stop at its fish-down limit, 50% by default.
 
 [h2]Reef and kelp[/h2]
 [img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-kelp.gif[/img]
-New coastal maps get reef, and coasts under 22°C get kelp that sways in the swell. Fish gather over both, so dives there land half again as often, and they speed regrowth up to double for water that is all reef.
+New coastal maps get reef, and coasts under 22°C get kelp. Fish gather over both, so dives there land half again as often, and regrowth speeds up to double for water that is all reef.
 
-[h2]Fish recovery[/h2]
-[list]
-[*][b]Artificial reef.[/b] A steel frame on bare sea floor, 40 steel. After 15 days its cell becomes reef.
-[*][b]Habitat restoration.[/b] Mark bare sea floor with [b]Restore sea floor[/b]. Colonists on Spearfishing work replant cuttings from nearby reef or kelp using Plants, and restored floor spreads slowly within the marks.
-[*][b]Hatchery.[/b] A powered building fed hay, kibble or raw plant food. It fills a pail of 30 fry every 3 days, and a hauler releases them into the water you choose.
-[/list]
+To restore damaged water, build an artificial reef (a steel frame on bare sea floor that becomes reef after 15 days), mark bare floor with Restore sea floor so colonists replant it, or build a powered hatchery that turns hay, kibble or raw plant food into pails of fry to release.
 
-[h2]Threats[/h2]
-The storyteller sends these about once a year per map, and each kind has its own switch. They slow regrowth but never take fish.
-[list]
-[*][b]Urchins[/b] graze a patch of sea reef and kelp bare, and the barren grows every 3 days. Divers cull it with Melee, and culled cells regrow in 5 days.
-[*][b]Invasive predators[/b], lionfish at sea and snakeheads in fresh water, cut a water's regrowth by up to half. Spearfishing there culls them.
-[/list]
+Once a year per map the storyteller may send urchins, which graze reef and kelp bare until divers cull them, or invasive lionfish and snakeheads, which cut a water's regrowth by up to half until divers cull them. Neither takes fish, and each has its own switch.
 
 [h2]Gear[/h2]
-Fins add swim speed, masks dive success, wetsuits let divers work colder water, and buoys hold more fish and keep an exhausted diver afloat.
-
-Divers carry their gear, change into it when they set out and change back once ashore. Leave dive gear out of outfit policies, or colonists wear it all day.
+Fins add swim speed, masks dive success, wetsuits let divers work colder water, and buoys hold more fish and keep an exhausted diver afloat. Divers change into their gear when they set out and back once ashore, so leave dive gear out of outfit policies.
 
 [b]Neolithic[/b]
 [img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-neolithic.png[/img]
@@ -71,45 +50,17 @@ Divers carry their gear, change into it when they set out and change back once a
 [b]Spacer[/b]
 [img]https://raw.githubusercontent.com/kylosu/Wild-Waters-Spearfishing/main/docs/images/workshop/spearfishing-gear-spacer.png[/img]
 
-[h2]Diving genes[/h2]
-With Biotech, three genes in a new Diving category make a better diver. Find them in genepacks for your own xenotypes.
-[list]
-[*][b]Nictitating membrane.[/b] +20% dive success, like a glass mask.
-[*][b]Gills.[/b] 40% less rest between dives, and it stacks with breathing gear.
-[*][b]Enlarged spleen.[/b] Dives and freedives last 50% longer.
-[/list]
-
-[h2]Sharks and snorkeling[/h2]
-[list]
-[*]Over deep ocean, a shark may take a diver's catch, 1% a trip by default. A diver with a speargun may drive it off. It is a shadow, never an animal.
-[*]In their recreation time, colonists snorkel near shore with no gear, zone or research, so pacifists can too.
-[/list]
+With Biotech, three genes in a new Diving category make a better diver: nictitating membrane (+20% dive success), gills (40% less rest between dives) and enlarged spleen (dives and freedives last 50% longer).
 
 [h2]Settings[/h2]
-[list]
-[*][b]Dive visuals[/b], [b]Fish stock management[/b], [b]Urchin events[/b] and [b]Invasive predator events[/b] are on by default.
-[*][b]Spearfishers fetch dive gear[/b] is on by default. Turn it off to pick divers by handing out spears.
-[*]With management off, water regrows a flat amount each day, divers stop at a quarter, and recovery and threats are gone.
-[*][b]Soft surf[/b] is on by default. It swaps Waves' sea surf for a softer, see-through surf that shows the reef, kelp, fish and divers underneath. Its [b]Swell[/b] option, off by default, adds gentle swell across the open sea. Soft surf needs Waves 1.5.0 or later. If it hits a problem, Waves' own surf comes back.
-[/list]
+You can switch off fish stock management, the urchin and predator events, dive visuals and gear fetching, and set the shark chance. With stock management off, water regrows a flat amount each day, divers stop at a quarter, and recovery and threats are gone.
 
-[h2]Requirements[/h2]
-[list]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831078430]RimWorld: Waves[/url] 1.3.3 or later
-[/list]
-Optional, all supported:
-[list]
-[*][b]Biotech.[/b] Adds the diving genes.
-[*][b]Odyssey.[/b] Catches are Odyssey's fish, and spearfishing and line fishing share the stock both ways.
-[*][b]Living Waters.[/b] Divers and shoals show under its water.
-[*][b]Dubs Bad Hygiene.[/b] Time in the water raises hygiene.
-[*][b]Endless Horizon.[/b] Reef and kelp carry on past the map edge, and so does soft surf while it's on. Needs Endless Horizon 1.0.0.4 or later.
-[/list]
+Soft surf is on by default. It swaps Waves' sea surf for a see-through one that shows the reef, kelp, fish and divers underneath, with an optional swell. It needs Waves 1.5.0 or later.
 
-[h2]Compatibility and saves[/h2]
+[h2]Requirements and compatibility[/h2]
 [list]
-[*]Load after RimWorld: Waves.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831078430]RimWorld: Waves[/url] 1.3.3 or later. Load after Waves.
+[*]Optional: Biotech adds the diving genes. With Odyssey, catches are Odyssey's fish, and spearfishing and line fishing share the stock both ways. Divers and shoals show under Living Waters' water. Dubs Bad Hygiene raises hygiene in the water. Endless Horizon 1.0.0.4 or later carries reef, kelp and soft surf past the map edge.
 [*]You can add it to an existing save, or remove it. Removing it drops the mod's zones, buildings and items, with one-time missing-def errors on the first load.
 [/list]
 

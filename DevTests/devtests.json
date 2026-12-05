@@ -10,6 +10,7 @@
   "runtimeFiles": ["LoadFolders.xml"],
   "modSets": {
     "default": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
+    "perf": ["brrainz.harmony", "dubwise.dubsperformanceanalyzer.steam", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
     "odyssey": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
     "dbh": ["brrainz.harmony", "ludeon.rimworld", "dubwise.dubsbadhygiene", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],
     "waves-no-sea": ["brrainz.harmony", "ludeon.rimworld", "patrickschwarzer.waves", "kylemhb.wildwaters.spearfishing"],

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_SwimSpeed.label>скорость плавания</Spearfishing_SwimSpeed.label>
+	<Spearfishing_SwimSpeed.description>Как быстро этот человек плавает на открытой воде. Скорость движения умножается на это значение, пока он находится в морской, озёрной или речной воде достаточной глубины для плавания. Вода всё равно замедляет любого пловца, так что это ускоряет гребки, а не весь переход.</Spearfishing_SwimSpeed.description>
+</LanguageData>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_Gills.label>鳃</Spearfishing_Gills.label>
+	<Spearfishing_Gills.description>携带此基因的人颈部有一排鳃组织裂缝，可从水中吸取氧气。两次鱼叉捕鱼潜水之间，他们在水面所需的休息时间减少 40%，与循环呼吸器的效果相当，因此每小时能潜水更多次。鳃可与呼吸装备叠加，但最短休息时间有下限，任何人都不能低于它。鳃不会让潜水者在水下待得更久。</Spearfishing_Gills.description>
+</LanguageData>

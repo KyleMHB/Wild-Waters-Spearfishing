@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_Urchins.label>нашествие морских ежей</Spearfishing_Urchins.label>
+	<Spearfishing_Urchins.letterLabel>Морские ежи</Spearfishing_Urchins.letterLabel>
+	<Spearfishing_Urchins.letterText>Морские ежи распространяются по рифу и зарослям ламинарии в водоёме {WATER}, объедая их до голой скалы. Голый участок больше не ускоряет восстановление рыбы и разрастается, пока ныряльщики не истребят ежей. Колонисты с работой «Подводная охота» будут истреблять их сами.</Spearfishing_Urchins.letterText>
+	<Spearfishing_InvasivePredators.label>инвазивные хищники</Spearfishing_InvasivePredators.label>
+	<Spearfishing_InvasivePredators.letterLabel>Инвазивные хищники: {PREDATOR}</Spearfishing_InvasivePredators.letterLabel>
+	<Spearfishing_InvasivePredators.letterText>В водоёме {WATER} появились инвазивные хищники: {PREDATOR}. Они поедают молодь, поэтому по мере роста их числа рыба в этом водоёме будет восстанавливаться медленнее. Подводная охота там истребляет их, так как часть улова ныряльщиков составят {PREDATOR}.</Spearfishing_InvasivePredators.letterText>
+</LanguageData>

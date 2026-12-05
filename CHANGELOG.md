@@ -2,6 +2,20 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 2026-12-05
+
+Version 0.3.1.
+
+### Added
+
+- Added Russian and Chinese (Simplified) translations, including the Biotech genes.
+
+### Fixed
+
+- Restored manually forced clothing after a diver changes back, including after saving during the trip.
+- Fixed divers setting out in ordinary clothes or staying ashore after an earlier attempt was refused. Snorkeling and spearfishing now retry independently.
+- Stopped spearfishers from claiming dive apparel from storage when they have no spear and cannot fetch one.
+
 ## 2026-12-01
 
 Version 0.3.0.

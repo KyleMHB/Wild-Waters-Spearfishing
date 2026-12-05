@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_Urchins.label>海胆爆发</Spearfishing_Urchins.label>
+	<Spearfishing_Urchins.letterLabel>海胆</Spearfishing_Urchins.letterLabel>
+	<Spearfishing_Urchins.letterText>海胆正在{WATER}的礁石和海带间蔓延，把它们啃成光秃秃的岩石。光秃的区域不再加快鱼群恢复，而且会不断扩大，直到潜水者清除海胆。从事鱼叉捕鱼工作的殖民者会自行清除它们。</Spearfishing_Urchins.letterText>
+	<Spearfishing_InvasivePredators.label>入侵捕食者</Spearfishing_InvasivePredators.label>
+	<Spearfishing_InvasivePredators.letterLabel>入侵{PREDATOR}</Spearfishing_InvasivePredators.letterLabel>
+	<Spearfishing_InvasivePredators.letterText>{WATER}中出现了入侵的{PREDATOR}。它们会吃掉幼鱼，随着数量增加，{WATER}的鱼群恢复会变慢。在那里鱼叉捕鱼会清除它们，因为潜水者的部分渔获会是{PREDATOR}。</Spearfishing_InvasivePredators.letterText>
+</LanguageData>

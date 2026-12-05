@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_SnorkelingEnjoyment.label>удовольствие от сноркелинга</Spearfishing_SnorkelingEnjoyment.label>
+	<Spearfishing_SnorkelingEnjoyment.description>Сколько отдыха этот человек получает от сноркелинга. Отдых, полученный во время сноркелинга, умножается на это значение.</Spearfishing_SnorkelingEnjoyment.description>
+	<Spearfishing_SnorkelingSession.label>сеанс сноркелинга</Spearfishing_SnorkelingSession.label>
+	<Spearfishing_SnorkelingSession.description>Как долго этот человек может заниматься сноркелингом, прежде чем вернуться на берег, в часах, проведённых в воде.</Spearfishing_SnorkelingSession.description>
+</LanguageData>

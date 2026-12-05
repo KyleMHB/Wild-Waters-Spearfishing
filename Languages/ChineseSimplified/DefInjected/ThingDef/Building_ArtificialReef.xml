@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_ReefStarter.label>礁石启动架</Spearfishing_ReefStarter.label>
+	<Spearfishing_ReefStarter.description>一个带有插条的钢架，沉放在珊瑚礁苗圃内的裸露海床上。经过生长时间（默认15天）后，它会变成礁石或海带，随后苗圃会在其旁边的涂画格子上逐圈放置人工礁框架。建造前请选择礁石或海带。只有本地图能生长海带时才可选择海带。需要由熟练的潜水者建造，而不是建造工：钢材送到后，有鱼叉捕鱼工作的人会游过去建造。\n\n需要在模组设置中开启鱼群存量管理，并需要鱼叉捕鱼研究。</Spearfishing_ReefStarter.description>
+	<Spearfishing_ArtificialReef.label>人工礁</Spearfishing_ArtificialReef.label>
+	<Spearfishing_ArtificialReef.description>一个焊接的钢框架，由珊瑚礁苗圃沉放在裸露海床上，紧邻已长成的海床。经过生长时间（默认7天）后，它会变成同类的海床，即礁石或海带，框架随之消失在其下，多出一格能加快所在水域鱼群恢复的海床。无法手动放置：请涂画苗圃，并在其中放置礁石启动架。由潜水者建造，而不是建造工。\n\n需要在模组设置中开启鱼群存量管理，并需要鱼叉捕鱼研究。</Spearfishing_ArtificialReef.description>
+</LanguageData>

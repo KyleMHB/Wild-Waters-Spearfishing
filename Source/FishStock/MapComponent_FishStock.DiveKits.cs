@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RimWorld;
 using Verse;
 
 namespace Spearfishing;
@@ -9,8 +10,7 @@ public partial class MapComponent_FishStock
 {
     private List<DiveKitRecord> diveKits = new();
 
-    // Unsaved: the tick until which a pawn does not try changing in again (DiveKit.GiveUp).
-    private readonly Dictionary<Pawn, int> kitRetryAt = new();
+    private readonly Dictionary<(Pawn pawn, bool withSpear), (int until, int conditions)> kitRetries = new();
 
     public List<DiveKitRecord> DiveKits => diveKits;
 
@@ -21,9 +21,29 @@ public partial class MapComponent_FishStock
         return record;
     }
 
-    public bool KitCoolingDown(Pawn pawn) => kitRetryAt.TryGetValue(pawn, out int until) && Find.TickManager.TicksGame < until;
+    public bool KitCoolingDown(Pawn pawn, bool withSpear)
+    {
+        var key = (pawn, withSpear);
+        if (!kitRetries.TryGetValue(key, out var retry)) return false;
+        if (Find.TickManager.TicksGame < retry.until && retry.conditions == KitConditions(pawn)) return true;
+        kitRetries.Remove(key);
+        return false;
+    }
 
-    public void CoolDownKit(Pawn pawn, int ticks) => kitRetryAt[pawn] = Find.TickManager.TicksGame + ticks;
+    public void CoolDownKit(Pawn pawn, bool withSpear) =>
+        // Retry soon even if the inputs here stay the same, since access to the water can change independently.
+        kitRetries[(pawn, withSpear)] = (Find.TickManager.TicksGame + DiveKit.CheckInterval, KitConditions(pawn));
+
+    private static int KitConditions(Pawn pawn)
+    {
+        int conditions = (pawn.Position, WavesBridge.SwimLimitsOn, WavesBridge.WaterTemperature(pawn.Map),
+            pawn.needs?.rest?.CurLevel, DiveSafety.Hypothermia(pawn), pawn.equipment?.Primary).GetHashCode();
+        foreach (Apparel worn in pawn.apparel.WornApparel)
+            conditions = Gen.HashCombineInt(conditions, worn.thingIDNumber);
+        foreach (Thing held in pawn.inventory.innerContainer)
+            conditions = Gen.HashCombineInt(conditions, held.thingIDNumber);
+        return conditions;
+    }
 
     private void ExposeDiveKits(bool saving)
     {

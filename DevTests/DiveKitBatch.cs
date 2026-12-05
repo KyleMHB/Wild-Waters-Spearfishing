@@ -15,10 +15,10 @@ namespace Spearfishing.DevTests;
 //   a trip that ended at sea is left on the ground there, and the rest of the inventory is not flagged for unloading.
 // - With "Spearfishers fetch dive gear" on, a colonist on Spearfishing work with no spear and no gear collects a spear and each
 //   missing piece from storage, one a job, then goes on the trip in them, whatever their outfit policy says. With it off, a
-//   colonist without a spear is skipped.
+//   colonist without a spear is skipped. A worker with no available spear leaves the apparel for a worker who can fish.
 // - Who changed, and what they stowed, survives save and load, so they still change back afterwards.
 // - A colonist handed a snorkeling trip changes into carried dive gear too, but never touches a carried spear. If they
-//   change and then find the sea too cold even in the gear, they change straight back and do not try again for an hour.
+//   change and then find the sea too cold even in the gear, they change back and retry when the water warms.
 //
 // Mechanical setup: a strip of WaterOceanDeep beside land, all of it zoned, and a stockpile on the land's outer column. The
 // diver's trip is ended at sea by drafting, with two fish put in the inventory through SpearfishingUtility.CarryCatch (what a
@@ -94,6 +94,7 @@ public class DiveKitBatch : Batch
             Apparel shirt = (Apparel)Make("Apparel_BasicShirt"), pants = (Apparel)Make("Apparel_Pants");
             diver.apparel.Wear(shirt, dropReplacedApparel: false);
             diver.apparel.Wear(pants, dropReplacedApparel: false);
+            diver.outfits.forcedHandler.SetForced(shirt, true);
             var knife = Make("MeleeWeapon_Knife");
             diver.equipment.AddEquipment(knife);
             Apparel wetsuit = (Apparel)Make("Spearfishing_BasicWetsuit"), fins = (Apparel)Make("Spearfishing_WoodenFins"), mask = (Apparel)Make("Spearfishing_GlassMask");
@@ -156,6 +157,7 @@ public class DiveKitBatch : Batch
             c2.Step(fishHeld >= 2 && !unloadAtSea, "the catch is in the inventory, and the inventory is not flagged for unloading");
             c2.Step(!back.TimedOut && SpearfishingUtility.IsDryLand(map, diver.Position), "on dry land the diver changed back");
             c2.Step(Wears(diver, shirt) && Wears(diver, pants), "the shirt and pants are worn again");
+            c2.Step(diver.outfits.forcedHandler.IsForced(shirt) && !diver.outfits.forcedHandler.IsForced(pants), "only the manually forced shirt is marked forced again");
             c2.Step(diver.equipment.Primary == knife, "the knife is back in hand");
             c2.Step(Carries(diver, wetsuit) && Carries(diver, fins) && Carries(diver, mask) && Carries(diver, spear), "the wetsuit, fins, mask and spear are back in the inventory");
             c2.Step(StringerDraw.HeldOf(diver, SpearfishingDefOf.Spearfishing_RawFish) == 0 && fishOnGround >= fishHeld, "the catch was left on the ground, unforbidden");
@@ -211,6 +213,17 @@ public class DiveKitBatch : Batch
         SpearfishingMod.Settings.fetchDiveGear = true;
         ctx.Setup("Developer turned 'Spearfishers fetch dive gear' on");
         bool offeredWhileOn = !giver.ShouldSkip(fetcher);
+        // Check the contested stockpile before the ordinary fetch loop claims its contents.
+        stored[0].SetForbidden(true, warnOnFail: false);
+        Job withoutSpear = giver.NonScanJob(fetcher);
+        var armed = Kit.Worker(ctx, at, SpearfishingDefOf.Spearfishing, SkillDefOf.Melee);
+        armed.apparel.DestroyAll();
+        armed.equipment.DestroyAllEquipment();
+        armed.inventory.DestroyAll();
+        armed.equipment.AddEquipment(Make("Spearfishing_PoleSpear"));
+        Job withSpear = giver.NonScanJob(armed);
+        armed.Destroy();
+        stored[0].SetForbidden(false, warnOnFail: false);
         var takes = new HashSet<int>();
         var keep = Kit.All(keepDiver, Kit.KeepRested(fetcher), () =>
         {
@@ -223,6 +236,8 @@ public class DiveKitBatch : Batch
         c.Step(stored.Count == 4, "four pieces were stored");
         c.Step(skippedWhileOff, "with the setting off, a colonist without a spear is skipped");
         c.Step(offeredWhileOn, "with the setting on, they are not skipped");
+        c.Step(withoutSpear == null && withSpear?.def == JobDefOf.TakeCountToInventory && withSpear.targetA.Thing == stored[1],
+            "the unarmed worker leaves the stored wetsuit for the worker who already has a spear");
         c.Step(takes.Count == 4, "they carried the four pieces to their inventory, one a job");
         c.Step(!trip.TimedOut, "they set out on a spearfishing trip");
         c.Step(SpearfishingUtility.Spear(fetcher) == stored[0], "the stored spear is in hand");
@@ -300,12 +315,14 @@ public class DiveKitBatch : Batch
                 c.Note("offered a trip in a sea too cold: " + State());
                 c.Step(inCold == null, "no trip is offered in a sea too cold even for the wetsuit");
                 c.Step(Plain() && DiveKit.RecordOf(pawn) == null, "the colonist is back in their own clothes at once");
-                c.Step(MapComponent_FishStock.Of(map).KitCoolingDown(pawn), "they will not try changing again for a while");
+                c.Step(DiveKit.WaitingToRetry(pawn, withSpear: false) && giver.TryGiveJob(pawn) == null && Plain(),
+                    "the same cold snorkeling attempt waits without changing again");
+                c.Step(!DiveKit.WaitingToRetry(pawn, withSpear: true), "a failed snorkeling attempt does not delay spearfishing");
                 testTemperature.SetValue(null, null);
                 ctx.Setup("Developer cleared Waves' test temperature");
                 Job soonAfter = giver.TryGiveJob(pawn);
                 c.Note("offered a trip again straight after, in a warm sea: " + State());
-                c.Step(soonAfter != null && Plain(), "straight after, a trip in a warm sea is offered without changing");
+                c.Step(soonAfter != null && Geared(), "straight after, a trip in a warm sea is offered with the packed gear on");
             }
             finally
             {
@@ -342,6 +359,8 @@ public class DiveKitBatch : Batch
         c.Note($"then worn: {Worn(diver)}; carried: {Carried(diver)}; in hand: {diver.equipment.Primary?.def.defName ?? "nothing"}; at {diver.Position}");
         c.Step(!back.TimedOut && SpearfishingUtility.IsDryLand(map, diver.Position), "on dry land the diver changed back");
         c.Step(stowed.Count > 0 && stowed.All(t => Wears(diver, t) || diver.equipment.Primary == t), "the stowed clothes are worn and the stowed weapon in hand");
+        c.Step(stowed.OfType<Apparel>().Any(a => a.def.defName == "Apparel_BasicShirt" && diver.outfits.forcedHandler.IsForced(a)),
+            "the manually forced shirt is forced again after saving and reloading during the swap");
         c.Step(diver.apparel.WornApparel.All(a => !DiveKit.IsDiveGear(a.def)) && SpearfishingUtility.Spear(diver) == null, "no dive gear is worn and no spear is in hand");
         c.Conclude();
     }

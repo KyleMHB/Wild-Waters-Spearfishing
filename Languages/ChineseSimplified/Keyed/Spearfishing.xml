@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_ZoneLabel>鱼叉捕鱼区</Spearfishing_ZoneLabel>
+	<Spearfishing_DesignatorZoneDesc>标记潜水者可以叉鱼的开阔水域：海、深水湖和深水河，即殖民者会游泳的任何水域。陆地、海滩、浅水、冰冻水域、沼泽、有毒水域和岩石屋顶下的水域不可选。</Spearfishing_DesignatorZoneDesc>
+	<Spearfishing_StatsReport_Swimming>游泳</Spearfishing_StatsReport_Swimming>
+	<Spearfishing_ZoneRefused_Land>鱼叉捕鱼区需要开阔水域，不能是陆地。</Spearfishing_ZoneRefused_Land>
+	<Spearfishing_ZoneRefused_Shallow>这片水域太浅，无法游泳。鱼叉捕鱼需要深水。</Spearfishing_ZoneRefused_Shallow>
+	<Spearfishing_ZoneRefused_Frozen>这片水域已经冰冻。</Spearfishing_ZoneRefused_Frozen>
+	<Spearfishing_ZoneRefused_Toxic>这片水域有毒，没人会在里面潜水。</Spearfishing_ZoneRefused_Toxic>
+	<Spearfishing_ZoneRefused_Marsh>沼泽又浅又泥泞，无法游泳。</Spearfishing_ZoneRefused_Marsh>
+	<Spearfishing_ZoneRefused_Cave>这片水域位于岩石屋顶下。鱼叉捕鱼需要开阔水域。</Spearfishing_ZoneRefused_Cave>
+	<Spearfishing_ZoneRefused_NotSwimmable>殖民者不会在这片水域游泳。</Spearfishing_ZoneRefused_NotSwimmable>
+	<Spearfishing_ZoneFishStock>鱼群存量：{0}（{2}条鱼中的{1}条）</Spearfishing_ZoneFishStock>
+	<Spearfishing_ZoneFishRegrowth>每天恢复{0}条鱼</Spearfishing_ZoneFishRegrowth>
+	<Spearfishing_ZoneFishRegrowthTip>水域约半满时，鱼群恢复得最快；接近空或接近满时，恢复缓慢。</Spearfishing_ZoneFishRegrowthTip>
+	<Spearfishing_ZoneFishRegrowthReefTip>基础恢复量为每天{0}。礁石和海带覆盖了这片水域的{1}，增加{1}。</Spearfishing_ZoneFishRegrowthReefTip>
+	<Spearfishing_ZoneNotWorthADive>剩下的鱼太少，不值得潜水。</Spearfishing_ZoneNotWorthADive>
+	<Spearfishing_ZoneFishDownLimit>捕捞下限：{0}</Spearfishing_ZoneFishDownLimit>
+	<Spearfishing_ZoneBelowFishDownLimit>已低于该区域的捕捞下限。潜水者会等到鱼群恢复。</Spearfishing_ZoneBelowFishDownLimit>
+	<Spearfishing_LowerFishDownLimit>降低捕捞下限</Spearfishing_LowerFishDownLimit>
+	<Spearfishing_LowerFishDownLimitDesc>让潜水者在停手前把该区域水域的鱼捕得更少。当前为{0}。\n\n饥荒时有用，但捕捞过度的水域恢复缓慢。</Spearfishing_LowerFishDownLimitDesc>
+	<Spearfishing_RaiseFishDownLimit>提高捕捞下限</Spearfishing_RaiseFishDownLimit>
+	<Spearfishing_RaiseFishDownLimitDesc>让潜水者更早停手，在该区域水域里留下更多鱼。当前为{0}。\n\n水域约半满时，鱼群恢复得最快。</Spearfishing_RaiseFishDownLimitDesc>
+	<Spearfishing_ZoneTooFarToDive>鱼叉捕鱼区离岸太远，无法安全潜水</Spearfishing_ZoneTooFarToDive>
+	<Spearfishing_DesignatorReefNurseryExpand>扩建珊瑚礁苗圃</Spearfishing_DesignatorReefNurseryExpand>
+	<Spearfishing_DesignatorReefNurseryExpandDesc>把裸露海床划入珊瑚礁苗圃。放在其中的礁石启动架会长成礁石或海带，随后苗圃会在这片新海床旁已划定的格子上逐圈放置人工礁蓝图。苗圃外的礁石和海带不会蔓延进来。</Spearfishing_DesignatorReefNurseryExpandDesc>
+	<Spearfishing_DesignatorReefNurseryClear>清除珊瑚礁苗圃</Spearfishing_DesignatorReefNurseryClear>
+	<Spearfishing_DesignatorReefNurseryClearDesc>把格子移出珊瑚礁苗圃。苗圃在那里放置的蓝图会被取消。已在建造中的框架、启动架以及已变成礁石或海带的海床会保留。</Spearfishing_DesignatorReefNurseryClearDesc>
+	<Spearfishing_ReefNurseryReadout>珊瑚礁苗圃：已长成{0}，等待中{1}</Spearfishing_ReefNurseryReadout>
+	<Spearfishing_RestoreRefused_NotSea>只能恢复海床，不能恢复陆地、湖或河。</Spearfishing_RestoreRefused_NotSea>
+	<Spearfishing_RestoreRefused_NotBare>这片海床已经是礁石或海带。</Spearfishing_RestoreRefused_NotBare>
+	<Spearfishing_RestoreRefused_Recovering>海胆被清除后，这片海床已在恢复生长。</Spearfishing_RestoreRefused_Recovering>
+	<Spearfishing_SettingDiveVisuals>潜水视觉效果</Spearfishing_SettingDiveVisuals>
+	<Spearfishing_SettingDiveVisualsDesc>潜水者潜水时会消失在水下，鱼影会绕着他们游动，叉中鱼时会有小小的水花。漂浮的游泳者会面朝下绘制，潜水也有自己的声音。关闭后，潜水者和浮潜者会保持可见，漂浮的小人按Waves的方式绘制，也不再播放潜水音效。渔获和鲨鱼不受影响。</Spearfishing_SettingDiveVisualsDesc>
+	<Spearfishing_SettingFetchDiveGear>叉鱼者自带潜水装备</Spearfishing_SettingFetchDiveGear>
+	<Spearfishing_SettingFetchDiveGearDesc>出海前，被指派鱼叉捕鱼的殖民者会从仓库取走鱼叉和缺少的潜水装备，放进随身物品。关闭后需要你自己分发装备。无论开关，殖民者出海时都会换上随身携带的潜水装备，回到岸上再换回自己的衣服。</Spearfishing_SettingFetchDiveGearDesc>
+	<Spearfishing_SettingSoftSurf>柔和浪花</Spearfishing_SettingSoftSurf>
+	<Spearfishing_SettingSoftSurfDesc>用更柔和的外观取代Waves的海浪：礁石、海带、鱼和潜水者可透过半透明的水幕显现，每道破碎的浪后有泡沫，浪卷靠近海滩时会减速并聚拢。湖和河保持自己的外观。关闭后将完全显示Waves原本绘制的浪花。</Spearfishing_SettingSoftSurfDesc>
+	<Spearfishing_SettingSoftSurfSwell>涌浪</Spearfishing_SettingSoftSurfSwell>
+	<Spearfishing_SettingSoftSurfSwellDesc>在开阔的海面上加入轻柔的涌浪，涌浪靠近海岸时会变成Waves的浪卷。</Spearfishing_SettingSoftSurfSwellDesc>
+	<Spearfishing_SettingSoftSurfUnavailable>不可用：当前版本的Waves缺少柔和浪花所需的内容，因此显示Waves自带的浪花。</Spearfishing_SettingSoftSurfUnavailable>
+	<Spearfishing_SettingSoftSurfUntested>尚未在Waves {0}上测试，因此显示Waves自带的浪花。勾选可强行尝试。</Spearfishing_SettingSoftSurfUntested>
+	<Spearfishing_SoftSurfTripped>柔和浪花遇到问题，本次游戏中已关闭，Waves自带的浪花已恢复。该设置保持开启，下次启动游戏时柔和浪花会再次尝试。</Spearfishing_SoftSurfTripped>
+	<Spearfishing_SettingSoftSurfUntestedDesc>柔和浪花尚未在Waves {0}上测试，因此在你于此勾选前保持关闭。勾选后仅对Waves {0}生效：Waves下次更新后会再次关闭，需要重新勾选。</Spearfishing_SettingSoftSurfUntestedDesc>
+	<Spearfishing_SettingFishStockManagement>鱼群存量管理</Spearfishing_SettingFishStockManagement>
+	<Spearfishing_SettingFishStockManagementDesc>水域约半满时鱼群恢复最快，接近空时恢复缓慢，每个鱼叉捕鱼区会显示其水域每天恢复多少条鱼。每个区域都有捕捞下限（默认一半），水域低于该值时潜水者会停手。关闭后使用简单版本：水域每天恢复相同数量的鱼直到满，低于四分之一时潜水者停手。关闭还会移除礁石启动架、人工礁和孵化场，取消尚未完成的并退还材料，并清空珊瑚礁苗圃。已建成的礁石和孵化场会停止运作，直到重新开启，已变成礁石的海床会保留。关闭还会停止海胆和入侵捕食者事件，并结束正在进行的事件。切换不会影响各水域的鱼。</Spearfishing_SettingFishStockManagementDesc>
+	<Spearfishing_SettingUrchinEvents>海胆事件</Spearfishing_SettingUrchinEvents>
+	<Spearfishing_SettingUrchinEventsDesc>海胆时不时会把一片海中的礁石和海带啃成裸岩。裸露的区域不再加快恢复，并会不断扩大，直到潜水者将其清除。关闭后，海胆爆发会立即结束。需要鱼群存量管理。</Spearfishing_SettingUrchinEventsDesc>
+	<Spearfishing_SettingInvasivePredatorEvents>入侵捕食者事件</Spearfishing_SettingInvasivePredatorEvents>
+	<Spearfishing_SettingInvasivePredatorEventsDesc>入侵捕食者（海里是狮子鱼，湖和河里是鳢鱼）时不时会出现在某片水域，数量增长会拖慢其恢复。在那里叉鱼可以清除它们。关闭后，入侵会立即结束。需要鱼群存量管理。</Spearfishing_SettingInvasivePredatorEventsDesc>
+	<Spearfishing_PredatorLionfish>狮子鱼</Spearfishing_PredatorLionfish>
+	<Spearfishing_PredatorSnakehead>鳢鱼</Spearfishing_PredatorSnakehead>
+	<Spearfishing_ZonePredators>入侵{0}：{1}，恢复量降低{2}</Spearfishing_ZonePredators>
+	<Spearfishing_ZonePredatorsTip>入侵的{0}会吃掉幼鱼，使这片水域的恢复量降低{1}。在这里叉鱼可以清除它们。</Spearfishing_ZonePredatorsTip>
+	<Spearfishing_PredatorsCulledLabel>入侵{PREDATOR}已清除</Spearfishing_PredatorsCulledLabel>
+	<Spearfishing_PredatorsCulled>你的潜水者已清除{WATER}中最后的入侵{PREDATOR}。那里的鱼群恢复到全速。</Spearfishing_PredatorsCulled>
+	<Spearfishing_UrchinsCulledLabel>海胆已清除</Spearfishing_UrchinsCulledLabel>
+	<Spearfishing_UrchinsCulled>你的潜水者已清除海里最后的海胆。被啃食的礁石和海带将在未来几天内重新长出。</Spearfishing_UrchinsCulled>
+	<Spearfishing_SettingSharkChance>每趟遭遇鲨鱼的几率：{0}</Spearfishing_SettingSharkChance>
+	<Spearfishing_SettingSharkChanceDesc>鲨鱼在深海发现鱼叉捕鱼潜水者的几率，每趟判定一次。它会咬一口，使潜水者受伤并夺走渔获，潜水者随后返航；手持鱼枪的潜水者可能先将其赶走，射击技能越高几率越大。浅海、湖和河中不会出现，浮潜时也不会出现。设为0则没有鲨鱼。</Spearfishing_SettingSharkChanceDesc>
+	<Spearfishing_SettingShowReefNursery>显示珊瑚礁苗圃</Spearfishing_SettingShowReefNursery>
+	<Spearfishing_SettingShowReefNurseryDesc>始终在地图上显示珊瑚礁苗圃。取消勾选则仅在选中珊瑚礁苗圃工具时显示。地图右下角叠加层开关中的珊瑚礁苗圃按钮也会切换此项。</Spearfishing_SettingShowReefNurseryDesc>
+	<Spearfishing_ShowReefNurseryToggle>显示珊瑚礁苗圃。亮色格子仍是裸露的，淡色格子已经长出礁石。</Spearfishing_ShowReefNurseryToggle>
+	<Spearfishing_SettingReefNurseryOpacity>珊瑚礁苗圃不透明度：{0}</Spearfishing_SettingReefNurseryOpacity>
+	<Spearfishing_SettingReefNurseryOpacityDesc>珊瑚礁苗圃给水域染色的程度。已长成的格子始终比裸露的格子更淡。</Spearfishing_SettingReefNurseryOpacityDesc>
+	<Spearfishing_SettingZoneOpacity>鱼叉捕鱼区不透明度：{0}</Spearfishing_SettingZoneOpacity>
+	<Spearfishing_SettingZoneOpacityDesc>鱼叉捕鱼区给水域染色的程度。每个区域保留各自的颜色。</Spearfishing_SettingZoneOpacityDesc>
+	<Spearfishing_SettingNurseryHeading>珊瑚礁苗圃</Spearfishing_SettingNurseryHeading>
+	<Spearfishing_SettingStarterSteel>礁石启动架所需钢铁（{0} 至 {1}，默认 {2}）</Spearfishing_SettingStarterSteel>
+	<Spearfishing_SettingStarterDays>礁石启动架生长天数（{0} 至 {1}，默认 {2}）</Spearfishing_SettingStarterDays>
+	<Spearfishing_SettingFrameSteel>人工礁所需钢铁（{0} 至 {1}，默认 {2}）</Spearfishing_SettingFrameSteel>
+	<Spearfishing_SettingFrameDays>人工礁生长天数（{0} 至 {1}，默认 {2}）</Spearfishing_SettingFrameDays>
+	<Spearfishing_SharkBite>{PAWN_labelShort}在深水中被鲨鱼咬伤，渔获也被抢走了。{PAWN_labelShort}正在返回家中。</Spearfishing_SharkBite>
+	<Spearfishing_SharkDrivenOff>{PAWN_labelShort}用鱼枪赶走了一条鲨鱼，保住了渔获。</Spearfishing_SharkDrivenOff>
+	<Spearfishing_HatcheryChooseWater>选择水域</Spearfishing_HatcheryChooseWater>
+	<Spearfishing_HatcheryChooseWaterDesc>选择这座孵化场的鱼苗放流到哪片海、湖或河。搬运者会把每桶装满的鱼苗运到最近的水边。</Spearfishing_HatcheryChooseWaterDesc>
+	<Spearfishing_HatcheryIdle>闲置：鱼群存量管理已关闭。</Spearfishing_HatcheryIdle>
+	<Spearfishing_HatcheryProgress>鱼苗：{0} / {1}（一批）</Spearfishing_HatcheryProgress>
+	<Spearfishing_HatcheryPailWaiting>一桶 {0} 条鱼苗正等待搬运者运送。放流后才会开始下一批。</Spearfishing_HatcheryPailWaiting>
+	<Spearfishing_HatcheryTarget>放流至：{0}</Spearfishing_HatcheryTarget>
+	<Spearfishing_HatcheryNoWater>本地图没有可供放流鱼苗的捕鱼水域。</Spearfishing_HatcheryNoWater>
+	<Spearfishing_FryPailInspect>{0} 条鱼苗，放流至{1}</Spearfishing_FryPailInspect>
+	<Spearfishing_FryPailNoWater>{0} 条鱼苗，没有可放流的捕鱼水域</Spearfishing_FryPailNoWater>
+	<Spearfishing_FryReleased>已向{1}放流 {0} 条鱼。</Spearfishing_FryReleased>
+	<Spearfishing_FryReleasedCapped>已向{1}放流 {0} 条鱼。水域已满，另有 {2} 条损失。</Spearfishing_FryReleasedCapped>
+	<Spearfishing_WaterSea>海</Spearfishing_WaterSea>
+	<Spearfishing_WaterLake>湖</Spearfishing_WaterLake>
+	<Spearfishing_WaterRiver>河</Spearfishing_WaterRiver>
+	<Spearfishing_NeedsFishStockManagement>需要鱼群存量管理，但它在模组设置中已关闭。</Spearfishing_NeedsFishStockManagement>
+	<Spearfishing_FloatingHome>{PAWN_labelShort}已经筋疲力尽，但浮标让{PAWN_objective}浮在水面上，可以慢慢游回家。</Spearfishing_FloatingHome>
+	<Spearfishing_ArtificialReefRefused_NotSea>人工礁只能建在海床上，不能建在陆地、湖或河中。</Spearfishing_ArtificialReefRefused_NotSea>
+	<Spearfishing_ReefStarterRefused_NotNursery>礁石启动架只能建在珊瑚礁苗圃内。</Spearfishing_ReefStarterRefused_NotNursery>
+	<Spearfishing_ArtificialReefRefused_NotBare>这片海床已经是礁石或海带。</Spearfishing_ArtificialReefRefused_NotBare>
+	<Spearfishing_BuildingReefFrame>正在搭建礁石框架</Spearfishing_BuildingReefFrame>
+	<Spearfishing_ArtificialReefGrowing>正在长成{0}：{1}（还剩 {2} 天）</Spearfishing_ArtificialReefGrowing>
+	<Spearfishing_ArtificialReefPaused>正在长成{0}：鱼群存量管理已关闭，暂停生长</Spearfishing_ArtificialReefPaused>
+	<Spearfishing_FrameKindReef>礁石</Spearfishing_FrameKindReef>
+	<Spearfishing_FrameKindKelpBrown>褐色海带</Spearfishing_FrameKindKelpBrown>
+	<Spearfishing_FrameKindKelpOlive>橄榄色海带</Spearfishing_FrameKindKelpOlive>
+	<Spearfishing_FrameGrowsInto>正在长成{0}</Spearfishing_FrameGrowsInto>
+	<Spearfishing_FrameSwitchTo>培育{0}</Spearfishing_FrameSwitchTo>
+	<Spearfishing_FrameSwitchToDesc>更改此启动架将长成的东西。所有选中的启动架会一起更改。海带会采用本地图的颜色。已建成的启动架无法切换。</Spearfishing_FrameSwitchToDesc>
+</LanguageData>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_SnorkelingEnjoyment.label>浮潜乐趣</Spearfishing_SnorkelingEnjoyment.label>
+	<Spearfishing_SnorkelingEnjoyment.description>此人从浮潜中获得多少娱乐。浮潜时获得的娱乐会乘以该值。</Spearfishing_SnorkelingEnjoyment.description>
+	<Spearfishing_SnorkelingSession.label>浮潜时长</Spearfishing_SnorkelingSession.label>
+	<Spearfishing_SnorkelingSession.description>此人返回岸边前能浮潜多久，以在水中的小时数计。</Spearfishing_SnorkelingSession.description>
+</LanguageData>

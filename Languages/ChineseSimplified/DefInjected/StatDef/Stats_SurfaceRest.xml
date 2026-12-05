@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_SurfaceRest.label>水面休息</Spearfishing_SurfaceRest.label>
+	<Spearfishing_SurfaceRest.description>与通常相当于上一次潜水一半时长的休息相比，此人在两次鱼叉捕鱼潜水之间于水面休息多久。休息越短，同样时间内能潜水的次数越多。</Spearfishing_SurfaceRest.description>
+</LanguageData>

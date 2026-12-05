@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_WoodenBuoy.label>木浮标</Spearfishing_WoodenBuoy.label>
+	<Spearfishing_WoodenBuoy.description>一个掏空的木制浮子，用短绳系在腰间。潜水者在身后拖着它，把渔获放在上面，每趟就能带回更多鱼。穿戴它的潜水者若在深水中筋疲力尽，会抓住它漂浮而不是沉下去，然后带着渔获疲惫地慢慢游回家。</Spearfishing_WoodenBuoy.description>
+	<Spearfishing_FoamBuoy.label>泡沫浮标</Spearfishing_FoamBuoy.label>
+	<Spearfishing_FoamBuoy.description>一个模压泡沫浮子，配织带背带和钢制拖环，用短绳系在腰间。它比木浮标装得更多，也更轻便。和任何浮标一样，它能让筋疲力尽的潜水者在深水中浮着，带着渔获慢慢游回家。\n\n需要鱼叉捕鱼和生物燃料精炼研究。</Spearfishing_FoamBuoy.description>
+</LanguageData>

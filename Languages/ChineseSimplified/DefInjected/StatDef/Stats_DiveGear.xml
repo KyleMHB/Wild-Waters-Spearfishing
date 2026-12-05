@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Spearfishing_DiveSuccess.label>潜水成功率</Spearfishing_DiveSuccess.label>
+	<Spearfishing_DiveSuccess.description>此人在鱼叉捕鱼潜水时寻找并叉中鱼的能力，以及停留水下的时间。每次潜水的渔获几率会乘以该值，潜水时长也会相应延长。</Spearfishing_DiveSuccess.description>
+</LanguageData>

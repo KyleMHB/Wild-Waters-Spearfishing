@@ -84,5 +84,5 @@ public static class DiveSafety
     public static bool WaterTooCold(Pawn pawn) =>
         WavesBridge.SwimLimitsOn && WavesBridge.WaterTemperature(pawn.Map) < WavesBridge.WaterColdLimit(pawn) - DiveRules.WaterColdMargin;
 
-    private static float Hypothermia(Pawn pawn) => pawn.health?.hediffSet?.GetFirstHediffOfDef(HediffDefOf.Hypothermia)?.Severity ?? 0f;
+    internal static float Hypothermia(Pawn pawn) => pawn.health?.hediffSet?.GetFirstHediffOfDef(HediffDefOf.Hypothermia)?.Severity ?? 0f;
 }

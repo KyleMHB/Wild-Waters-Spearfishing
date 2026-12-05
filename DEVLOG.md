@@ -2,6 +2,25 @@
 
 <!-- Agent read route: read the newest entries; find others by searching `^## ` headings or `Post: not drafted`. -->
 
+## 2026-12-01: Fixed changing into and out of dive gear
+
+- Kind: mistake-fixed
+- What changed: Divers keep their manual clothing choices when they change back. They can use packed gear as soon as a trip becomes viable, and workers without access to a spear leave dive apparel in storage.
+- What was wrong: A dive could clear a forced clothing choice. A failed trip could keep packed gear out of use for an hour, and a worker with no available spear could claim the colony's only wetsuit.
+- Before: `b70d06a:Source/Gear/DiveKit.cs`
+- Asset: not built
+- Post: not drafted
+
+## 2026-12-01: Divers change into dive gear they carry
+
+- Kind: milestone
+- What changed: A colonist setting out to spearfish or snorkel changes into the dive gear in their inventory, and changes back once ashore and off the trip. A spearfisher swaps to a carried spear or speargun the same way. With the Spearfishers fetch dive gear option (on by default), a colonist on Spearfishing work first collects a spear and any missing gear from storage.
+- What was wrong: Gear counted only while worn and the spear only in hand, so a diver wore the wetsuit and held the spear all day.
+- Before: none (new).
+- After: no capture yet. The `spearfishing-dive-kit` batch plays the change, the fetch and the change back but records nothing for a post.
+- Asset: not built; best fit is a clip of one colonist walking to the shore in their own clothes, changing at the waterline, diving, and changing back on the beach
+- Post: drafted (`work/posts/2026-12-01-carried-dive-gear/post.md`)
+
 ## 2026-11-23: Fish swimming in the hatchery tank
 
 - Kind: before-after
